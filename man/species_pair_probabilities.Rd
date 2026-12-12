@@ -43,5 +43,4 @@ species_pair_probabilities(counts, mixed_only = TRUE)
 # a one-sided test in R: binom.test(observed_AB, total_doublets, p =
 # expected_AB_probability, alternative = "greater"). Use the probability column
 # from the function for p.
-
 }

@@ -33,8 +33,6 @@
 #' # a one-sided test in R: binom.test(observed_AB, total_doublets, p =
 #' # expected_AB_probability, alternative = "greater"). Use the probability column
 #' # from the function for p.
-#'
-#' @export
 species_pair_probabilities <- function(counts, mixed_only = FALSE) {
 
     species <- names(counts)

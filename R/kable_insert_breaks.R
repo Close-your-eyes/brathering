@@ -35,6 +35,31 @@
 #'   knitr::kable(expand_cell_lines(df, n = 1), row.names = FALSE)
 #' }
 #'
+#' df <- data.frame(
+#'     subset = c(
+#'         "One independent capture",
+#'         "One cell type or cluster",
+#'         "Random subset or representative chunks"
+#'     ),
+#'     recommendation = c(
+#'         "Recommended; use samples = 'capture_id'.",
+#'         "Prefer running on the full capture first, then subset and retain calls.",
+#'         "Reasonable for large captures if each chunk represents the original cell diversity."
+#'     ),
+#'     consequence = c(
+#'         "Models doublets within their capture; multiplexed donors share a capture.",
+#'         "Changes reference populations and may impair detection of doublets involving excluded cell types.",
+#'         "Automatic rate estimation from chunk size can underestimate the expected doublet fraction; use a justified capture-level dbr."
+#'     ),
+#'     stringsAsFactors = FALSE
+#' )
+#'
+#' df$subset <- stringr::str_wrap(df$subset, 50)
+#' df$recommendation <- stringr::str_wrap(df$recommendation, 50)
+#' df$consequence <- stringr::str_wrap(df$consequence, 50)
+#'
+#' df2 <- brathering::kable_insert_breaks(df, n = 1)
+#' knitr::kable(df2)
 #' @export
 kable_insert_breaks <- function(df, n = 0L) {
     stopifnot(

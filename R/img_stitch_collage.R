@@ -69,10 +69,10 @@
 #' @examples
 #' \dontrun{
 #' # Default: two columns, no crop, no upscaling, padded with white.
-#' collage <- stitch_images(list.files("photos", full.names = TRUE))
+#' collage <- img_stitch_collage(list.files("photos", full.names = TRUE))
 #'
 #' # Uniform 4:3 thumbnails, filling each cell by cropping.
-#' stitch_images(
+#' img_stitch_collage(
 #'   c("a.jpg", "b.jpg", "c.jpg", "d.jpg"),
 #'   nrow = 2, ncol = 2, fit = "crop", resize = "both",
 #'   cell_width = 1200, cell_height = 900,
@@ -81,24 +81,35 @@
 #' )
 #'
 #' # Keep every original pixel; smaller images are padded transparently.
-#' stitch_images(
+#' img_stitch_collage(
 #'   c("wide.png", "tall.png"), fit = "contain", resize = "none",
 #'   background = "none", output = "combined.png"
 #' )
 #'
 #' # Build a contact sheet using only landscape images.
-#' stitch_images(
+#' img_stitch_collage(
 #'   list.files("photos", full.names = TRUE),
 #'   orientation = "landscape", output = "landscapes.jpg"
 #' )
 #'
 #' # Put similar aspect ratios in the same row and reduce letterboxing.
-#' stitch_images(
+#' img_stitch_collage(
 #'   list.files("photos", full.names = TRUE),
 #'   fit = "contain", aspect_group = "row", output = "grouped.jpg"
 #' )
+#'
+#' # in a loop, delete in between to avoid memory overflow
+#' purrr::map(names(ff2g), function(x) {
+#'
+#'     collage <- brathering::img_stitch_collage(
+#'         paths = ff2g[[x]],
+#'         nrow =  ceiling(length(ff2g[[x]])/6),
+#'         output = file.path("/Users/chris/",  paste0(x, ".jpg")))
+#'     magick::image_destroy(collage)
+#'     invisible(gc())
+#' })
 #' }
-stitch_images <- function(
+img_stitch_collage <- function(
         paths,
         nrow = NULL,
         ncol = NULL,
@@ -584,6 +595,21 @@ stitch_images <- function(
         if (!dir.exists(output_dir)) {
             stop("Output directory does not exist: ", output_dir, call. = FALSE)
         }
+
+        if (is.null(format)) {
+            if (!is.null(output)) {
+                format <- tools::file_ext(output)
+            }
+
+            if (format == "") {
+                format <- tools::file_ext(paths[1])
+            }
+
+            if (format == "") {
+                format <- "jpg"
+            }
+        }
+
         write_args <- list(image = result, path = output)
         if (!is.null(format)) write_args$format <- format
         if (!is.null(quality)) write_args$quality <- quality

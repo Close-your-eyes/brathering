@@ -20,6 +20,7 @@
 #' @param return instead of outlier classification, return numeric result from
 #' algorithm where possible (Seurat, mahalanobis, Rlof, mclust); for mclust
 #' classification
+#' @param lof_cores passed to cores of Rlof::lof
 #'
 #' @return matrix with cols being results from different outlier estimations
 #' @export
@@ -44,16 +45,62 @@
 #' ggplot(dfres, aes(PC1, PC2)) +
 #'     geom_point(aes(color = as.factor(outlier))) +
 #'     facet_wrap(vars(method))
+#' # benchmark:
+#' # for larger data exclude Rlof which uses a lot of resources:
+#' df <- brathering:::generate_datasets(row_powers = 4, col_seq = 2)[[1]]
+#' # unlist(as.list(formals(brathering::outlier)$methods)[-1])
+#' mark <- bench::mark(
+#'     HDoutliers  = brathering::outlier(df, pca = FALSE, methods = "HDoutliers"),
+#'     dbscan      = brathering::outlier(df, pca = FALSE, methods = "dbscan"),
+#'     Seurat      = brathering::outlier(df, pca = FALSE, methods = "Seurat"),
+#'     mahalanobis = brathering::outlier(df, pca = FALSE, methods = "mahalanobis"),
+#'     Rlof        = brathering::outlier(df, pca = FALSE, methods = "Rlof"),
+#'     mvoutlier   = brathering::outlier(df, pca = FALSE, methods = "mvoutlier"),
+#'     robustbase  = brathering::outlier(df, pca = FALSE, methods = "robustbase"),
+#'     mclust      = brathering::outlier(df, pca = FALSE, methods = "mclust"),
+#'     check = FALSE)
+#'
+#' # |expression  |      min|   median|   itr/sec| mem_alloc| gc/sec| n_itr| n_gc| total_time|
+#' # |:-----------|--------:|--------:|---------:|---------:|------:|-----:|----:|----------:|
+#' # |HDoutliers  |   24.6ms|   26.5ms|   31.8877|   16.22MB| 1.9930|    16|    1|   501.76ms|
+#' # |dbscan      |  60.26ms|  60.69ms|   16.1279|  703.98KB| 0.0000|     9|    0|   558.04ms|
+#' # |Seurat      |  20.77ms|  21.35ms|   41.4810|   72.66MB| 0.0000|    21|    0|   506.25ms|
+#' # |mahalanobis | 255.22µs| 337.27µs| 2935.7615|    1.03MB| 0.0000|  1468|    0|   500.04ms|
+#' # |Rlof        |    5.22s|    5.22s|    0.1916|    8.79GB| 0.7663|     1|    4|      5.22s|
+#' # |mvoutlier   |   9.75ms|  10.31ms|   83.7210|    9.95MB| 1.9027|    44|    1|   525.55ms|
+#' # |robustbase  |  30.03ms|  33.01ms|   30.1547|    4.79MB| 0.0000|    16|    0|    530.6ms|
+#' # |mclust      |    7.49s|    7.49s|    0.1336|  664.98MB| 0.0000|     1|    0|      7.49s|
 #'     }
 outlier <- function(df,
                     pca = T,
                     pcs = 2,
                     return = c("outlier", "numeric"),
-                    methods = c("HDoutliers", "dbscan", "Seurat", "mahalanobis", "Rlof", "mvoutlier", "robustbase", "mclust")) {
+                    methods = c(
+                      "HDoutliers",
+                      "dbscan",
+                      "Seurat",
+                      "mahalanobis",
+                      "Rlof",
+                      "mvoutlier",
+                      "robustbase",
+                      "mclust"
+                    ),
+                    lof_cores = 1) {
+
+    stopifnot(is.logical(pca),
+              is.numeric(pcs))
     return <- rlang::arg_match(return)
     methods <- rlang::arg_match(methods, multiple = T)
 
-    to_install <- intersect(c("HDoutliers", "dbscan", "Seurat", "Rlof", "mvoutlier", "robustbase", "mclust"), methods)
+    to_install <- intersect(c(
+      "HDoutliers",
+      "dbscan",
+      "Seurat",
+      "Rlof",
+      "mvoutlier",
+      "robustbase",
+      "mclust"
+    ), methods)
     brathering:::.ensure_packages(to_install)
 
     if (pca && pcs < ncol(df)) {
@@ -99,7 +146,7 @@ outlier <- function(df,
     ## 5
     lof <- NULL
     if ("Rlof" %in% methods) {
-        lof <- Rlof::lof(df, k = min(c(50, nrow(df)/2)))
+        lof <- Rlof::lof(df, k = min(c(50, nrow(df)/2)), cores = lof_cores)
         if (return == "outlier") {
             lof <- as.numeric(lof > 1.5)
         }
@@ -214,6 +261,44 @@ zscore <- function(x, fact = 1.5) {
 }
 
 
+
+#' Generate Normal Datasets with Injected Outliers
+#'
+#' Generate a dataset for each combination of row count and column count,
+#' with standard normal values and randomly injected shifts.
+#'
+#' @param row_powers Numeric vector of non-negative integer exponents. Each
+#'   dataset has `10^r_power` rows for a given exponent.
+#' @param col_seq Numeric vector of positive integer column counts.
+#' @param outlier_frac Non-negative numeric scalar controlling the number of
+#'   outlier injections per dataset: `ceiling(outlier_frac * n_rows)`.
+#'   Defaults to `0.01`.
+#' @param seed Integer seed passed to [set.seed()] for reproducibility.
+#'   Defaults to `123`.
+#'
+#' @details
+#' Initial values are drawn independently from a standard normal distribution.
+#' Each outlier injection selects a row and column at random and adds a value
+#' drawn from a normal distribution with mean 10 and standard deviation 5.
+#'
+#' Cells are selected with replacement, so a cell may receive multiple
+#' injections. Consequently, `outlier_frac` does not specify the proportion
+#' of distinct cells or rows containing outliers.
+#'
+#' This function resets and advances R's global random-number generator state.
+#'
+#' @returns A named list of data frames. Names follow the pattern
+#'   `df_r{n_rows}_c{n_cols}`, and columns are named `V1`, `V2`, and so on.
+#'
+#' @export
+#'
+#' @examples
+#' datasets <- generate_datasets(
+#'   row_powers = c(2, 3),
+#'   col_seq = c(2, 5),
+#'   outlier_frac = 0.01,
+#'   seed = 123
+#' )
 generate_datasets <- function(row_powers = c(2,4,6),
                               col_seq = c(2, 10, 50),
                               outlier_frac = 0.01, seed = 123) {

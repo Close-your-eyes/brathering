@@ -14,10 +14,18 @@
 #' sort_num_chr(as.factor(c("3", "4", "2")))
 sort_num_chr <- function(x, decreasing = F) {
 
-  if (anyNA(suppressWarnings(as.numeric(as.character(x))))) {
-    stop("Not all values in x are numeric. Please check.")
-  }
+    if (anyNA(suppressWarnings(as.numeric(as.character(x))))) {
+        return(stringr::str_sort(unique(x), numeric = TRUE))
 
-  # as.character first to rescue factors from coercion to numeric factor levels
-  return(as.character(sort(as.numeric(as.character(x)), decreasing = decreasing)))
+        # x[order(
+        #     stringr::str_extract(x, "^[[:alpha:]]+"),
+        #     as.numeric(stringr::str_extract(x, "[0-9]+"))
+        # )]
+
+    } else {
+        # as.character first to rescue factors from coercion to numeric factor levels
+        return(as.character(sort(as.numeric(as.character(x)), decreasing = decreasing)))
+    }
+
+
 }

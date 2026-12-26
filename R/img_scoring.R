@@ -25,7 +25,6 @@
 #'   order. Unscored images have `NA` scores. Any additional columns in the
 #'   input data frame are preserved. A partial result stores the maximum
 #'   score in its `score_max` attribute.
-#' @md
 #' @export
 #' @examples
 #' \dontrun{
@@ -33,7 +32,7 @@
 #' partial <- score_images(paths, x = 10)  # Type q to quit early.
 #' scores <- score_images(partial)
 #' }
-score_images <- function(paths, x = 5L, preload = TRUE) {
+img_scoring <- function(paths, x = 5L, preload = TRUE) {
     results <- NULL
     if (is.data.frame(paths)) {
         results <- paths

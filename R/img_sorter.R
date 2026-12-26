@@ -119,17 +119,17 @@
 #' )
 #' }
 #' @export
-image_sorter <- function(input_dir = "images",
-                         folder_a = "folder_a",
-                         folder_b = "folder_b",
-                         rate = 0.5,
-                         select_key = "Space",
-                         mode = c("move", "copy"),
-                         recursive = FALSE,
-                         host = "127.0.0.1",
-                         port = 3838L,
-                         launch_browser = TRUE,
-                         advance_on_select = FALSE) {
+img_sorter <- function(input_dir = "images",
+                       folder_a = "folder_a",
+                       folder_b = "folder_b",
+                       rate = 0.5,
+                       select_key = "Space",
+                       mode = c("move", "copy"),
+                       recursive = FALSE,
+                       host = "127.0.0.1",
+                       port = 3838L,
+                       launch_browser = TRUE,
+                       advance_on_select = FALSE) {
     brathering:::.ensure_packages(c("shiny"))
     scalar_string <- function(value) {
         is.character(value) && length(value) == 1L &&

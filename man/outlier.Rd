@@ -10,7 +10,8 @@ outlier(
   pcs = 2,
   return = c("outlier", "numeric"),
   methods = c("HDoutliers", "dbscan", "Seurat", "mahalanobis", "Rlof", "mvoutlier",
-    "robustbase", "mclust")
+    "robustbase", "mclust"),
+  lof_cores = 1
 )
 }
 \arguments{
@@ -25,6 +26,8 @@ algorithm where possible (Seurat, mahalanobis, Rlof, mclust); for mclust
 classification}
 
 \item{methods}{methods for outlier detection}
+
+\item{lof_cores}{passed to cores of Rlof::lof}
 }
 \value{
 matrix with cols being results from different outlier estimations
@@ -63,5 +66,30 @@ ggplot(dfres, aes(UMAP_1, UMAP_2)) +
 ggplot(dfres, aes(PC1, PC2)) +
     geom_point(aes(color = as.factor(outlier))) +
     facet_wrap(vars(method))
+# benchmark:
+# for larger data exclude Rlof which uses a lot of resources:
+df <- brathering:::generate_datasets(row_powers = 4, col_seq = 2)[[1]]
+# unlist(as.list(formals(brathering::outlier)$methods)[-1])
+mark <- bench::mark(
+    HDoutliers  = brathering::outlier(df, pca = FALSE, methods = "HDoutliers"),
+    dbscan      = brathering::outlier(df, pca = FALSE, methods = "dbscan"),
+    Seurat      = brathering::outlier(df, pca = FALSE, methods = "Seurat"),
+    mahalanobis = brathering::outlier(df, pca = FALSE, methods = "mahalanobis"),
+    Rlof        = brathering::outlier(df, pca = FALSE, methods = "Rlof"),
+    mvoutlier   = brathering::outlier(df, pca = FALSE, methods = "mvoutlier"),
+    robustbase  = brathering::outlier(df, pca = FALSE, methods = "robustbase"),
+    mclust      = brathering::outlier(df, pca = FALSE, methods = "mclust"),
+    check = FALSE)
+
+# |expression  |      min|   median|   itr/sec| mem_alloc| gc/sec| n_itr| n_gc| total_time|
+# |:-----------|--------:|--------:|---------:|---------:|------:|-----:|----:|----------:|
+# |HDoutliers  |   24.6ms|   26.5ms|   31.8877|   16.22MB| 1.9930|    16|    1|   501.76ms|
+# |dbscan      |  60.26ms|  60.69ms|   16.1279|  703.98KB| 0.0000|     9|    0|   558.04ms|
+# |Seurat      |  20.77ms|  21.35ms|   41.4810|   72.66MB| 0.0000|    21|    0|   506.25ms|
+# |mahalanobis | 255.22µs| 337.27µs| 2935.7615|    1.03MB| 0.0000|  1468|    0|   500.04ms|
+# |Rlof        |    5.22s|    5.22s|    0.1916|    8.79GB| 0.7663|     1|    4|      5.22s|
+# |mvoutlier   |   9.75ms|  10.31ms|   83.7210|    9.95MB| 1.9027|    44|    1|   525.55ms|
+# |robustbase  |  30.03ms|  33.01ms|   30.1547|    4.79MB| 0.0000|    16|    0|    530.6ms|
+# |mclust      |    7.49s|    7.49s|    0.1336|  664.98MB| 0.0000|     1|    0|      7.49s|
     }
 }

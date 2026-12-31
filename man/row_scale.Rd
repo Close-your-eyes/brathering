@@ -21,7 +21,7 @@ row_scale(
 
 \item{scale}{Whether to divide by each row's sample standard deviation.}
 
-\item{add_attr}{Whether to attach scaling parameters.}
+\item{add_attr}{Whether to attach scaling parameters for retained rows.}
 
 \item{rows}{Optional row indices.}
 

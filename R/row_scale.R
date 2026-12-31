@@ -3,13 +3,15 @@
 #' @param x A numeric matrix or Matrix object.
 #' @param center Whether to subtract each row mean.
 #' @param scale Whether to divide by each row's sample standard deviation.
-#' @param add_attr Whether to attach scaling parameters.
+#' @param add_attr Whether to attach scaling parameters for retained rows.
 #' @param rows Optional row indices.
 #' @param cols Optional column indices.
 #' @param drop.na.rows Whether to remove rows that are entirely NA/NaN
 #'   after scaling.
 #'
 #' @return A dense numeric matrix.
+#' @useDynLib brathering, .registration = TRUE
+#' @importFrom Rcpp evalCpp
 #' @export
 row_scale <- function(
         x,
@@ -20,6 +22,9 @@ row_scale <- function(
         cols = NULL,
         drop.na.rows = TRUE
 ) {
+    if (!requireNamespace("Matrix", quietly = TRUE)) {
+        stop("Install the Matrix package to scale matrix rows.", call. = FALSE)
+    }
     if (!is.null(rows) && !is.null(cols)) {
         x <- x[rows, cols, drop = FALSE]
     } else if (!is.null(rows)) {
@@ -28,12 +33,12 @@ row_scale <- function(
         x <- x[, cols, drop = FALSE]
     }
 
-    x <- methods::as(
-        Matrix::Matrix(x, sparse = TRUE),
-        "dgCMatrix"
-    )
+    x <- Matrix::Matrix(x, sparse = TRUE)
+    x <- methods::as(x, "dMatrix")
+    x <- methods::as(x, "generalMatrix")
+    x <- methods::as(x, "CsparseMatrix")
 
-    brathering::row_scale_dgC(
+    row_scale_dgC(
         x,
         center = center,
         scale = scale,

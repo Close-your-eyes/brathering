@@ -1,76 +1,57 @@
 #' Centered log-ratio calculation
 #'
-#' compositions::clr(c(0.2,0.5,0.3,0))
+#' Transform the positive components of each composition using the log of
+#' each component minus the mean log of the positive components. Inputs do
+#' not need to sum to one. As a zero-preserving extension of ordinary CLR,
+#' zeros are returned unchanged and excluded from the mean; missing values
+#' are likewise preserved and excluded. Negative and infinite values are
+#' not supported.
 #'
-#' @param x numeric vector or matrix
-#' @param margin if matrix: iterate over rows or cols?
-#'
-#' @returns vector or matrix
+#' @param x A numeric vector, matrix or numeric data frame.
+#' @param margin For two-dimensional inputs, 1 transforms rows and 2
+#'   transforms columns.
+#' @returns A numeric vector, matrix or data frame of the same shape as `x`.
 #' @export
+#' @md
 #'
 #' @examples
-#' x <- c(NA,0.2,NA,0.3,0,0.5,0)
-#' clr(x)
-#' compositions::clr(x)
+#' clr(c(0.2, 0.3, 0.5))
+#' clr(c(NA, 0.2, NA, 0.3, 0, 0.5, 0))
+#' clr(rbind(c(2, 3, 5), c(3, 3, 4)))
 clr <- function(x, margin = 1) {
-    brathering:::.ensure_packages(c("Matrix"))
-
-    clr_base <- function(x) {
-        reconstruct <- function(x, zero_idx, original_length) {
-            if (!length(zero_idx)) {
-                return(x)
-            }
-            out <- numeric(original_length)
-            out[-zero_idx] <- x
-            out[zero_idx] <- 0
-            return(out)
-        }
-
-        zero_idx <- which(x == 0)
-        y <- x[x != 0]
-        y <- brathering::na_rm(y)
-
-        y[[1]] <- log(y[[1]] / brathering::geo_mean(y[[1]]))
-        y <- brathering::na_insert(y[[1]], na_inds = y[[2]])
-
-        x <- reconstruct(y, zero_idx, length(x))
-        return(x)
+    if (!is.numeric(margin) || is.complex(margin) || length(margin) != 1L || is.na(margin) ||
+        !margin %in% c(1, 2)) {
+        stop("margin must be 1 (rows) or 2 (columns).", call. = FALSE)
     }
-
 
     isdf <- is.data.frame(x)
-    x <- as.matrix(x)
-    if (!is.numeric(x)) {
-        stop("x must be numeric.")
+    if (isdf || length(dim(x)) == 2L) x <- as.matrix(x)
+    if ((!is.null(dim(x)) && !is.matrix(x)) || !is.numeric(x) || is.complex(x)) {
+        stop("x must be a real numeric vector or matrix.", call. = FALSE)
+    }
+    if (any(is.infinite(x)) || any(x < 0, na.rm = TRUE)) {
+        stop("x must contain only nonnegative finite values or NA.", call. = FALSE)
     }
 
-    # if (any(dplyr::near(as.vector(x), 0))) {
-    #     stop("zeros not handled yet.")
-    # }
-
-    if (is.vector(x)) {
-
-        message("total: ", sum(x, na.rm = T))
-        y <- clr_base(x)
-
-    } else if (is.matrix(x) || is.data.frame(x)) {
-
-        if (margin == 1 && unique(round(Matrix::rowSums(x, na.rm = T), 3)) != 1) {
-            stop("unequal rowsums.")
-        }
-        if (margin == 2 && unique(round(Matrix::colSums(x, na.rm = T), 3)) != 1) {
-            stop("unequal colsums.")
-        }
-        if (margin == 1) {
-            y <- t(apply(X = x, MARGIN = margin, clr_base))
-        }
-        if (margin == 2) {
-            y <- apply(X = t(x), MARGIN = margin, clr_base)
-        }
-        if (isdf) {
-            y <- as.data.frame(y)
-        }
+    clr_base <- function(v) {
+        out <- as.double(v)
+        names(out) <- names(v)
+        positive <- which(!is.na(v) & v > 0)
+        logs <- log(v[positive])
+        if (length(logs)) out[positive] <- logs - mean(logs)
+        out
     }
-    return(y)
+
+    if (is.null(dim(x))) return(clr_base(x))
+
+    # Allocate the output in its original shape, including singleton and
+    # empty dimensions. Index the requested margin without transposing x.
+    out <- x * 1.0
+    if (margin == 1) {
+        for (i in seq_len(nrow(x))) out[i, ] <- clr_base(x[i, ])
+    } else {
+        for (i in seq_len(ncol(x))) out[, i] <- clr_base(x[, i])
+    }
+    if (isdf) out <- as.data.frame(out, optional = TRUE)
+    out
 }
-

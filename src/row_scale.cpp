@@ -164,19 +164,28 @@ NumericMatrix row_scale_dgC(
     output_dimnames[1] = col_names;
     result.attr("dimnames") = output_dimnames;
 
-    // rowMeans() and apply(..., 1, sd) ordinarily carry row names.
-    if (row_names != R_NilValue) {
-        means.attr("names") = row_names;
-        sds.attr("names") = row_names;
-    }
-
+    // Scaling parameters must correspond to the retained rows, including
+    // their names, rather than to the original input dimensions.
     if (add_attr) {
         if (center) {
-            result.attr("scaled:center") = means;
+            NumericVector kept_means(keep.size());
+            for (std::size_t row = 0; row < keep.size(); ++row) {
+                kept_means[row] = means[keep[row]];
+            }
+            if (row_names != R_NilValue) {
+                kept_means.attr("names") = output_dimnames[0];
+            }
+            result.attr("scaled:center") = kept_means;
         }
-
         if (scale) {
-            result.attr("scaled:scale") = sds;
+            NumericVector kept_sds(keep.size());
+            for (std::size_t row = 0; row < keep.size(); ++row) {
+                kept_sds[row] = sds[keep[row]];
+            }
+            if (row_names != R_NilValue) {
+                kept_sds.attr("names") = output_dimnames[0];
+            }
+            result.attr("scaled:scale") = kept_sds;
         }
     }
 

@@ -22,8 +22,8 @@
 #'   c(4, 5, 6),
 #'   c(7, 8, 9)
 #' )
-#' list_transpose(x)
-list_transpose <- function(x) {
+#' list_transpose2(x)
+list_transpose2 <- function(x) {
     if (length(unique(lengths(x))) != 1) {
         stop("list elements of x must be of equal length.")
     }

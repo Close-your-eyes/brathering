@@ -6,8 +6,8 @@
 \usage{
 grid_bin_2d(
   x,
-  ngrid = 1000,
-  n_mode = c("occupied", "theoretical"),
+  bins = 1000,
+  mode = c("occupied", "theoretical"),
   FUN = mean,
   na_rm = TRUE,
   ...
@@ -18,13 +18,13 @@ grid_bin_2d(
 in the following order: x-coordinate, y-coordinate, and
 color value.}
 
-\item{ngrid}{Numeric. Desired approximate number of grid positions.
+\item{bins}{Numeric. Desired approximate number of grid positions.
 Values between 0 and 1 specify a fraction of the total number
 of input observations. Values greater than or equal to 1
 specify an absolute number of grid positions.
 Default is 1000.}
 
-\item{n_mode}{Character. Method for determining the grid resolution:
+\item{mode}{Character. Method for determining the grid resolution:
 \describe{
   \item{\code{occupied}}{Target the number of occupied grid
     positions, excluding empty bins.}
@@ -65,7 +65,7 @@ requested number of grid positions.
 
 Each observation is assigned to exactly one grid position.
 Empty bins are omitted from the output regardless of
-\code{n_mode}. Bins containing only missing color values
+\code{mode}. Bins containing only missing color values
 return NA when \code{na_rm = TRUE}.
 
 The requested number of grid positions is approximate because
@@ -80,8 +80,8 @@ x <- data.frame(
   color = runif(1000)
 )
 
-grid_bin_2d(x, ngrid = 100)
-grid_bin_2d(x, ngrid = 100, n_mode = "theoretical")
-grid_bin_2d(x, ngrid = 100, FUN = median)
-grid_bin_2d(x, ngrid = 100, FUN = quantile, probs = 0.9)
+grid_bin_2d(x, bins = 100)
+grid_bin_2d(x, bins = 100, mode = "theoretical")
+grid_bin_2d(x, bins = 100, FUN = median)
+grid_bin_2d(x, bins = 100, FUN = quantile, probs = 0.9)
 }

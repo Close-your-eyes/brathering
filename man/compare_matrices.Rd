@@ -14,35 +14,39 @@ compare_matrices(
 )
 }
 \arguments{
-\item{x1}{matrix1}
+\item{x1, x2}{Two matrices or Matrix objects.}
 
-\item{x2}{matrix2}
+\item{margin}{1 compares rows, 2 compares columns.}
 
-\item{margin}{1 = rows, 2 = columns}
+\item{match_names}{If TRUE, align the opposite dimension by its shared
+names, in the order found in \code{x1}. Otherwise that dimension must have
+the same length in both matrices and is compared positionally.}
 
-\item{match_names}{filter and order by intersection of x1, x2 (in opposite of
-margin)}
+\item{chunk_size}{Positive whole number of rows or columns to hash at once
+in each matrix, to limit dense temporary allocations.}
 
-\item{chunk_size}{split wise calculation to reduce memory footprint (with
-sparse matrices)}
+\item{ncores}{Reserved for compatibility. Hashing is currently sequential.}
 }
 \value{
-data frame
+A data frame with \code{hash}, \code{ind1} and \code{ind2}. Indices refer to the
+original compared rows or columns; unmatched entries have a missing
+index in the other matrix. Duplicate hashes yield all matching pairs.
 }
 \description{
 Find matching rows/cols of matrices by hashing
 }
+\details{
+Hashes compare the serialized values of individual rows or columns
+(including their storage type, but not their names). They are not a
+tolerance-based comparison of numeric data.
+}
 \examples{
-x1 <- matrix(as.integer(rnorm(100)), ncol = 20)
-x2 <- matrix(as.integer(rnorm(100)), ncol = 20)
-df <- compare_matrices(x1,x2)
+x1 <- matrix(1:6, nrow = 2)
+x2 <- cbind(x1, c(7L, 8L))
+compare_matrices(x1, x2)
 A <- matrix(rnorm(15), nrow = 5, ncol = 3)
 rownames(A) <- paste0("row", 1:5)
-colnames(A) <- paste0("A_col", 1:3)
-
-# Second matrix: 5 rows, 4 columns
 B <- matrix(rnorm(20), nrow = 5, ncol = 4)
-rownames(B) <- paste0("row", c(3:7))  # overlaps partially: row3, row4, row5
-colnames(B) <- paste0("B_col", 1:4)
-compare_matrices(A,B, match_names = T)
+rownames(B) <- paste0("row", 3:7)
+compare_matrices(A, B, match_names = TRUE)
 }

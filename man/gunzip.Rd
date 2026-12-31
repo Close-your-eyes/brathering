@@ -2,26 +2,39 @@
 % Please edit documentation in R/gunzip.R
 \name{gunzip}
 \alias{gunzip}
-\title{Unzip gunzip archive on disk}
+\title{Decompress a gzip archive on disk}
 \usage{
-gunzip(file, out_file = NULL, out_dir = NULL)
+gunzip(file, out_file = NULL, out_dir = NULL, overwrite = FALSE)
 }
 \arguments{
-\item{file}{.gz file}
+\item{file}{A path to a gzip archive.}
 
-\item{out_file}{optional output file name}
+\item{out_file}{Optional destination filename (not a path); defaults to
+the input basename without its final \code{.gz} suffix.}
 
-\item{out_dir}{optional output directory (folder)}
+\item{out_dir}{Optional destination directory; defaults to the input's
+directory. It is created if necessary.}
+
+\item{overwrite}{Logical; allow replacement of an existing output file?
+Defaults to FALSE. The input archive can never be the destination.}
 }
 \value{
-output file path
+The output file path, on success.
 }
 \description{
-Simply calls gunzip system command. May only work on unix system.
-Unpacked archives appear in same folder by default.
+Decompresses a gzip stream using the gzip executable, without invoking a
+shell. The input archive is retained. Output is staged in a temporary file
+and published only after gzip exits successfully, including its integrity
+check. Requires the optional processx package and gzip on PATH.
 }
 \examples{
-\dontrun{
-gunzip(file/to/gunzip/file.gz)
+if (nzchar(Sys.which("gzip")) && requireNamespace("processx", quietly = TRUE)) {
+    archive <- tempfile(fileext = ".gz")
+    con <- gzfile(archive, "wt")
+    writeLines("example", con)
+    close(con)
+    output <- gunzip(archive)
+    readLines(output)
+    unlink(c(archive, output))
 }
 }

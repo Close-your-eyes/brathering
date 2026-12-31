@@ -8,51 +8,89 @@ make_portable_filepath(
   x,
   allow = c("-", "."),
   repl = "_",
-  urldecode = T,
-  make_unique = F,
+  urldecode = TRUE,
+  make_unique = FALSE,
   repl_empty = "x",
-  try_deunicode = F,
-  make_path_portable = F
+  try_deunicode = FALSE,
+  levels = 0
 )
 }
 \arguments{
-\item{x}{character vector of file paths}
+\item{x}{character vector of file paths or bare file names}
 
-\item{allow}{values to allow besides alnum}
+\item{allow}{single printable ASCII characters allowed in addition to
+ASCII letters and digits; Windows-forbidden characters are not allowed}
 
-\item{repl}{replacement for all not permitted values}
+\item{repl}{literal replacement for a run of disallowed characters;
+an empty string removes the run. Disallowed characters at the ends
+of components are removed. Must not contain Windows-forbidden characters.}
 
-\item{urldecode}{also decode URL encoding}
+\item{urldecode}{decode percent-encoded bytes within each component}
 
-\item{make_unique}{make filnames unique?}
+\item{make_unique}{make the resulting names unique, ignoring case?}
 
-\item{repl_empty}{replacement for elements that become empty strings during
-the procedure}
+\item{repl_empty}{nonempty portable replacement for stems that become empty}
 
-\item{try_deunicode}{try the deunicode crate from Rust which handles
-more characters}
+\item{try_deunicode}{use the optional deunicode package for additional
+transliteration, if installed; otherwise warn and use stringi alone}
 
-\item{make_path_portable}{if FALSE only basename(x) is treated; if TRUE
-also dirname(x) is treated}
+\item{levels}{a single nonnegative whole number or \code{Inf}. The final path
+component is always sanitized if it is an ordinary name. The nearest
+\code{levels} ordinary parent directory components are also sanitized:
+0 (the default) means only the final component, 1 also includes its
+containing directory, and \code{Inf} includes all parent directories.}
 }
 \value{
-character vector of modified paths
+character vector of modified paths, preserving missing values
 }
 \description{
-This a wrapper around make_portable_filename. dirname(x) and basename(x)
-are treated separately.
+Sanitize the final component of each path and, optionally, a specified
+number of parent directory names. Path separators, roots, drive
+prefixes, UNC server/share names, leading home-directory references,
+and the special directory components \code{.} and \code{..} are preserved.
+Both forward and backslashes are interpreted as path separators on
+all platforms. Windows device namespace paths are not supported.
+}
+\details{
+Levels count ordinary parent directory components, starting from the end of
+the supplied path, without resolving the path against the filesystem.
+Roots, drive prefixes, UNC authorities/shares, leading home references
+and the special components \code{.} and \code{..} are preserved and do not count
+towards the limit. A trailing separator identifies a final directory
+component, which is treated like the final filename.
+
+Selected components are transliterated to ASCII, runs of disallowed
+characters are replaced, Windows-reserved names and trailing dots/spaces
+are avoided, and each sanitized component is limited to 255 bytes.
+Conventional extensions and compound compressed extensions (gz, bz2,
+xz) are preserved and sanitized separately from the filename stem.
+Extension separator dots are structural and are retained even when
+omitted from \code{allow}. Leading dots in dotfiles are retained if allowed.
+Names which are too long are truncated, retaining the extension and
+uniqueness suffix where possible.
+
+With \code{make_unique = TRUE}, uniqueness is checked on complete paths,
+case-insensitively and after lexical normalization of separators and
+directory references. Only ordinary final components can be renamed.
+Existing files and filesystem aliases (such as symbolic links) are
+not checked.
 }
 \examples{
-make_portable_filepath(x = file.path("my", "file", "path",
-                                     c("n\u00e4me1",
-                                       "n\u00e6me2",
-                                       "name~3!",
-                                       "name!!4",
-                                       "...name\u00a75___",
-                                       "name/\\\\6",
-                                       "name_\u03b2\u03b37",
-                                       "name{(8)}",
-                                       "name_9\%")))
+make_portable_filepath(file.path("my", "file", "path",
+                                 c("n\u00e4me1", "n\u00e6me2",
+                                   "name~3!", "name!!4")))
 make_portable_filepath("path\%20withspace/file!!1")
-make_portable_filepath("path\%20withspace/file!!1", urldecode = F)
+make_portable_filepath("path\%20withspace/file!!1", urldecode = FALSE)
+x <- "top folder/sub folder/file!.txt"
+make_portable_filepath(x, levels = 0)
+make_portable_filepath(x, levels = 1)
+make_portable_filepath(x, levels = 2)
+make_portable_filepath(x, levels = Inf)
+make_portable_filepath(c("foo.foo", "a.tar.gz", "a.\u00e9"))
+make_portable_filepath(c("file.txt", "FILE.txt"), make_unique = TRUE)
+if (requireNamespace("deunicode", quietly = TRUE)) {
+    make_portable_filepath(c("\u5317\u4eb0", "\U0001f984\u2623"),
+                           try_deunicode = TRUE)
+}
+# Use rename_portable_paths() to rename file trees on disk.
 }

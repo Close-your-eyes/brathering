@@ -7,12 +7,12 @@
 #' @param x A data frame or matrix with three numeric columns
 #'   in the following order: x-coordinate, y-coordinate, and
 #'   color value.
-#' @param ngrid Numeric. Desired approximate number of grid positions.
+#' @param bins Numeric. Desired approximate number of grid positions.
 #'   Values between 0 and 1 specify a fraction of the total number
 #'   of input observations. Values greater than or equal to 1
 #'   specify an absolute number of grid positions.
 #'   Default is 1000.
-#' @param n_mode Character. Method for determining the grid resolution:
+#' @param mode Character. Method for determining the grid resolution:
 #'   \describe{
 #'     \item{\code{occupied}}{Target the number of occupied grid
 #'       positions, excluding empty bins.}
@@ -34,7 +34,7 @@
 #'
 #' Each observation is assigned to exactly one grid position.
 #' Empty bins are omitted from the output regardless of
-#' \code{n_mode}. Bins containing only missing color values
+#' \code{mode}. Bins containing only missing color values
 #' return NA when \code{na_rm = TRUE}.
 #'
 #' The requested number of grid positions is approximate because
@@ -61,18 +61,18 @@
 #'   color = runif(1000)
 #' )
 #'
-#' grid_bin_2d(x, ngrid = 100)
-#' grid_bin_2d(x, ngrid = 100, n_mode = "theoretical")
-#' grid_bin_2d(x, ngrid = 100, FUN = median)
-#' grid_bin_2d(x, ngrid = 100, FUN = quantile, probs = 0.9)
+#' grid_bin_2d(x, bins = 100)
+#' grid_bin_2d(x, bins = 100, mode = "theoretical")
+#' grid_bin_2d(x, bins = 100, FUN = median)
+#' grid_bin_2d(x, bins = 100, FUN = quantile, probs = 0.9)
 grid_bin_2d <- function(x,
-                        ngrid = 1000,
-                        n_mode = c("occupied", "theoretical"),
+                        bins = 1000,
+                        mode = c("occupied", "theoretical"),
                         FUN = mean,
                         na_rm = TRUE,
                         ...) {
 
-    n_mode <- match.arg(n_mode)
+    mode <- match.arg(mode)
     FUN <- match.fun(FUN)
 
     # Validate input
@@ -84,11 +84,11 @@ grid_bin_2d <- function(x,
         ncol(x) == 3L,
         nrow(x) > 0L,
         all(vapply(x, is.numeric, logical(1))),
-        length(ngrid) == 1L,
-        is.numeric(ngrid),
-        is.finite(ngrid),
-        ngrid > 0,
-        ngrid < 1 || ngrid == floor(ngrid),
+        length(bins) == 1L,
+        is.numeric(bins),
+        is.finite(bins),
+        bins > 0,
+        bins < 1 || bins == floor(bins),
         is.logical(na_rm),
         length(na_rm) == 1L,
         !is.na(na_rm)
@@ -122,20 +122,20 @@ grid_bin_2d <- function(x,
 
     # Select grid counting method
     grid_count <- switch(
-        n_mode,
+        mode,
         occupied = function(h) nrow(unique(indices(h))),
         theoretical = theoretical_count
     )
 
     # Convert fractional grid resolution to absolute count
-    if (ngrid < 1) {
-        ngrid <- max(1, round(ngrid * nrow(x)))
+    if (bins < 1) {
+        bins <- max(1, round(bins * nrow(x)))
     }
 
-    target <- if (n_mode == "occupied") {
-        min(ngrid, nrow(unique(xy)))
+    target <- if (mode == "occupied") {
+        min(bins, nrow(unique(xy)))
     } else {
-        ngrid
+        bins
     }
 
     # Adapt grid spacing
@@ -208,6 +208,8 @@ grid_bin_2d <- function(x,
         n = lengths(groups),
         row.names = NULL
     )
+
+    names(result)[1:3] <- names(x)[1:3]
 
     attr(result, "grid_spacing") <- h
     attr(result, "n_occupied") <- nrow(result)

@@ -66,7 +66,7 @@ pad_num_in_str <- function(x,
         } else {
             stop("len must be indwise_max, overall_max, a numeric or a vector of numerics.")
         }
-        num_parts_pad <- list_transpose(num_parts_pad)
+        num_parts_pad <- list_transpose2(num_parts_pad)
         # handle numerics at larger n as min_n
         # here len_indwise_remain is used
         num_parts_pad <- purrr::map2(num_parts, num_parts_pad, function(x,y) {

@@ -7,18 +7,24 @@
 clr(x, margin = 1)
 }
 \arguments{
-\item{x}{numeric vector or matrix}
+\item{x}{A numeric vector, matrix or numeric data frame.}
 
-\item{margin}{if matrix: iterate over rows or cols?}
+\item{margin}{For two-dimensional inputs, 1 transforms rows and 2
+transforms columns.}
 }
 \value{
-vector or matrix
+A numeric vector, matrix or data frame of the same shape as \code{x}.
 }
 \description{
-compositions::clr(c(0.2,0.5,0.3,0))
+Transform the positive components of each composition using the log of
+each component minus the mean log of the positive components. Inputs do
+not need to sum to one. As a zero-preserving extension of ordinary CLR,
+zeros are returned unchanged and excluded from the mean; missing values
+are likewise preserved and excluded. Negative and infinite values are
+not supported.
 }
 \examples{
-x <- c(NA,0.2,NA,0.3,0,0.5,0)
-clr(x)
-compositions::clr(x)
+clr(c(0.2, 0.3, 0.5))
+clr(c(NA, 0.2, NA, 0.3, 0, 0.5, 0))
+clr(rbind(c(2, 3, 5), c(3, 3, 4)))
 }

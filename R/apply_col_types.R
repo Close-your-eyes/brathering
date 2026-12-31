@@ -3,7 +3,7 @@
 #' Records the primary class of each column in a data frame. For factor
 #' columns, the factor levels are stored in the `"factor_levels"` attribute
 #' of the returned vector. The resulting
-#' named character vector can be supplied to [apply_coltypes_by_name()] to
+#' named character vector can be supplied to [coltypes_apply_by_name()] to
 #' restore column types after importing or transforming data.
 #'
 #' @param df A data frame or data-frame-like object.
@@ -22,10 +22,10 @@
 #'   )
 #' )
 #'
-#' coltypes <- record_coltypes(df)
+#' coltypes <- coltypes_record(df)
 #' coltypes
 #' attr(coltypes, "factor_levels")
-record_coltypes <- function(df) {
+coltypes_record <- function(df) {
     coltypes <- purrr::map_chr(df, function(x) if(is.factor(x)) "factor" else class(x)[[1]])
 
     factor_levels <- purrr::map(
@@ -43,7 +43,7 @@ record_coltypes <- function(df) {
 #'
 #' Converts selected columns of a data frame to the types specified in a
 #' named character vector. When `coltypes` was created by
-#' [record_coltypes()], stored factor levels are restored to their respective
+#' [coltypes_record()], stored factor levels are restored to their respective
 #' columns, including levels not present in the current data.
 #'
 #' Supported types are `"integer"`, `"numeric"`, `"character"`, `"logical"`,
@@ -68,16 +68,16 @@ record_coltypes <- function(df) {
 #'   )
 #' )
 #'
-#' coltypes <- record_coltypes(original)
+#' coltypes <- coltypes_record(original)
 #'
 #' imported <- data.frame(
 #'   id = c("1", "2"),
 #'   group = c("treatment", "control")
 #' )
 #'
-#' restored <- apply_coltypes_by_name(imported, coltypes)
+#' restored <- coltypes_apply_by_name(imported, coltypes)
 #' levels(restored$group)
-apply_coltypes_by_name <- function(df, coltypes) {
+coltypes_apply_by_name <- function(df, coltypes) {
     factor_levels <- attr(coltypes, "factor_levels")
 
     df[names(coltypes)] <- Map(

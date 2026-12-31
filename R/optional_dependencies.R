@@ -48,6 +48,7 @@
     "parallel",
     "patchwork",
     "plotly",
+    "processx",
     "ragg",
     "readr",
     "rgl",

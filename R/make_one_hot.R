@@ -2,7 +2,12 @@
 #'
 #' Converts a character, factor, or other atomic vector into a one-hot encoded
 #' data frame. Each unique value in the input becomes a column, and each row
-#' contains a 1 for the observed category and 0 otherwise.
+#' contains a 1 for the observed category and 0 otherwise. Missing values
+#' (including NaN) form a single explicit `<NA>` category if present.
+#' Categories are ordered by first occurrence, and unused factor levels are
+#' omitted. Empty labels are named `<empty>`; colliding display labels receive
+#' unique suffixes.
+
 #'
 #' If a data frame is supplied, a column containing the categorical variable
 #' must be specified via `col`, unless the data frame contains exactly one
@@ -14,8 +19,9 @@
 #'   to encode when `x` is a data frame. If `x` has a single column, that
 #'   column is used automatically.
 #'
-#' @returns A data frame containing one-hot encoded indicator variables. Column
-#'   names correspond to the unique values found in the input.
+#' @returns A data frame of integer one-hot indicator variables, with a row
+#'   for every observation and a column for each observed category.
+#' @md
 #'
 #' @export
 #'
@@ -37,31 +43,34 @@
 #' )
 #' make_one_hot(df, col = "group")
 make_one_hot <- function(x, col = NULL) {
-
     if (is.data.frame(x)) {
-        if (is.null(col) && ncol(x) > 1) {
-            stop("col missing.")
+        if (is.null(col)) {
+            if (ncol(x) != 1L) stop("col must name a column of x.", call. = FALSE)
+            col <- names(x)[1L]
         }
-        if (ncol(x) == 1) {
-            col <- names(x)[1]
-        }
-        if (!col %in% names(x)) {
-            stop("col not found.")
+        if (!is.character(col) || length(col) != 1L || is.na(col) ||
+            !col %in% names(x)) {
+            stop("col not found.", call. = FALSE)
         }
         x <- x[[col]]
-    } else if (!is.vector(x)) {
-        stop("x must be vector or data frame.")
+    }
+    if (!is.atomic(x) || !is.null(dim(x))) {
+        stop("x must be an atomic vector or a data frame column.", call. = FALSE)
     }
 
-
-
-    lvls <- unique(x)
-    onehot <- purrr::map_dfr(x, ~as.data.frame(matrix(as.numeric(.x == lvls), nrow = 1)))
-
-    # mdel.matrix does not preserve row order
-    # onehot <- as.data.frame(model.matrix(~ x - 1))
-
-    names(onehot) <- lvls
-
-    return(onehot)
+    # match() uses the category values rather than factor level codes or
+    # display strings, and maps missing values without propagating NA through
+    # the indicators. Normalize NaN and any other missing value to NA first.
+    if (is.factor(x)) x <- as.character(x)
+    missing <- is.na(x)
+    if (any(missing)) x[missing] <- NA
+    levels <- unique(x)
+    codes <- match(x, levels)
+    labels <- as.character(levels)
+    labels[is.na(levels) | is.na(labels)] <- "<NA>"
+    labels[!nzchar(labels)] <- "<empty>"
+    labels <- make.unique(labels)
+    columns <- lapply(seq_along(levels), function(i) as.integer(codes == i))
+    names(columns) <- labels
+    as.data.frame(columns, optional = TRUE, stringsAsFactors = FALSE)
 }

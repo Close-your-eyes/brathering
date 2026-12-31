@@ -15,25 +15,16 @@
 #' @export
 #'
 #' @examples
-#' n <- 1e6
 #' df <- tibble::tibble(
-#'     id   = seq_len(n),
-#'     code = sample(
-#'         sprintf("X%03d-%03d", 1:1000, 1:1000),
-#'         size = n,
-#'         replace = TRUE
-#'     )
+#'   id = 1:6,
+#'   code = rep(c("X001-101", "X002-102", "X003-103"), 2)
 #' )
+#' separate2(df, code, c("a", "b"), "-")
+#' separate2(df, code, c("a", "b"), "-", remove = TRUE)
 #'
-#' separate_plain <- function(df) {
-#'     df |> tidyr::separate(code, into = c("a", "b"), sep = "-")
-#' }
-#'
-#' microbenchmark::microbenchmark(
-#'     plain = separate_plain(df),
-#'     distinct = separate2(df, code, c("a", "b"), "-"),
-#'     times = 5
-#' )
+#' # Compare the result against tidyr with the same remove setting.
+#' identical(separate2(df, code, c("a", "b"), "-", remove = TRUE),
+#'           tidyr::separate(df, code, into = c("a", "b"), sep = "-"))
 separate2 <- function(data, col, into, sep, ..., remove = FALSE) {
     col <- rlang::enquo(col)
 

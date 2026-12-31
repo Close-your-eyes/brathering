@@ -18,8 +18,6 @@
 #' band_n    : number of points inside the band along the full ray
 #' @export
 #' @importFrom zeallot %<-%
-#'
-#' @examples
 corner_scores <- function(x,
                           y,
                           ggobj = NULL,

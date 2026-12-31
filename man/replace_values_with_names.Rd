@@ -6,6 +6,11 @@
 \usage{
 replace_values_with_names(code_block)
 }
+\arguments{
+\item{code_block}{A character string containing newline-separated argument
+assignments, such as \code{"size = 3,"}. Inline comments are removed,
+and each line containing an equals sign is rewritten as name = name.}
+}
 \value{
 character to prep with cat()
 }

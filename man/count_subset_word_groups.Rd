@@ -13,20 +13,29 @@ count_subset_word_groups(
 )
 }
 \arguments{
-\item{x}{character vector}
+\item{x}{Character vector.}
 
-\item{split}{where to split x}
+\item{split}{A single regular expression used to split each string.}
 
-\item{collapse}{how to collapse subset groups}
+\item{collapse}{Separator used to join the words of a group.}
+
+\item{min_len}{Minimum number of words in a group (a positive integer).}
+
+\item{consecutive_only}{Whether groups must contain consecutive word
+positions. If FALSE, nonconsecutive combinations are also counted.}
 }
 \value{
-data frame
+A data frame with integer \code{count} and character \code{subset} columns,
+sorted by decreasing frequency.
 }
 \description{
-Count common word groups from a vector of characters
+Splits each string into words and counts each occurrence of a group of
+word positions. Repeated occurrences within the same string are counted
+separately. Missing strings and empty tokens are ignored.
 }
 \examples{
 x <- c("this is a vector", "this is a list", "this is a vector group", "a list is what")
-df1 <- count_subset_word_groups(x)
-df2 <- count_subset_word_groups(x, collapse = "_")
+count_subset_word_groups(x)
+count_subset_word_groups(x, collapse = "_")
+count_subset_word_groups(x, min_len = 2, consecutive_only = FALSE)
 }

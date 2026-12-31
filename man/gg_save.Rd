@@ -61,13 +61,14 @@ path derives from global var by default - reduced redundancy.
 set im_path global option: options(im_path = file.path(...))
 }
 \examples{
-tt <- data.frame(x = rnorm(20), y = rnorm(20))
-options(im_path = "~/Desktop")
-
-pp <- ggplot2::ggplot(tt, ggplot2::aes(x,y)) +
+if (requireNamespace("ggplot2", quietly = TRUE) &&
+    requireNamespace("ragg", quietly = TRUE)) {
+  tt <- data.frame(x = 1:20, y = sqrt(1:20))
+  pp <- ggplot2::ggplot(tt, ggplot2::aes(x, y)) +
     ggplot2::geom_point()
-
-gg_save(pp)
-
-gg_save(list(points = pp, points_again = pp))
+  path <- tempfile("gg-save-")
+  gg_save(pp, path = path)
+  gg_save(list(points = pp, points_again = pp), path = path)
+  unlink(path, recursive = TRUE)
+}
 }

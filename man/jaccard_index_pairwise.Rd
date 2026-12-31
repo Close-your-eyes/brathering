@@ -14,9 +14,21 @@ jaccard_index_pairwise(
 }
 \arguments{
 \item{x}{named list of vectors}
+
+\item{return}{Which matrix entries to retain: \code{"all"},
+\code{"upper_triangle"} (or \code{"upper"}),
+\code{"lower_triangle"} (or \code{"lower"}), or
+\code{"no_diagonal"} (or \code{"no_diag"}). Triangle options
+exclude the diagonal.}
+
+\item{calc_order}{Logical; calculate a heatmap ordering using
+\code{fcexpr::heatmap_ordering()} rather than input list order.}
+
+\item{return_plot}{Logical; include a heatmap in the result.}
 }
 \value{
-list of jaccard index formats and plot
+A list with \code{df} (long-form indices), \code{mat}
+  (matrix), and \code{plot} (heatmap or \code{NULL}).
 }
 \description{
 Pairwise jaccard indices
@@ -27,5 +39,9 @@ b <- letters[1:7]
 c <- letters[5:10]
 d <- letters[2:8]
 x <- list(a=a,b=b,c=c,d=d)
-jacdata <- jaccard_index_pairwise(x)
+if (requireNamespace("fcexpr", quietly = TRUE) &&
+    requireNamespace("ggplot2", quietly = TRUE) &&
+    requireNamespace("Matrix", quietly = TRUE)) {
+  jacdata <- jaccard_index_pairwise(x)
+}
 }

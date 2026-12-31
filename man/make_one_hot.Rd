@@ -10,22 +10,26 @@ make_one_hot(x, col = NULL)
 \item{x}{A vector to encode, or a data frame containing the variable to
 encode.}
 
-\item{col}{Optional character string giving the name of the column in `x`
-to encode when `x` is a data frame. If `x` has a single column, that
+\item{col}{Optional character string giving the name of the column in \code{x}
+to encode when \code{x} is a data frame. If \code{x} has a single column, that
 column is used automatically.}
 }
 \value{
-A data frame containing one-hot encoded indicator variables. Column
-  names correspond to the unique values found in the input.
+A data frame of integer one-hot indicator variables, with a row
+for every observation and a column for each observed category.
 }
 \description{
 Converts a character, factor, or other atomic vector into a one-hot encoded
 data frame. Each unique value in the input becomes a column, and each row
-contains a 1 for the observed category and 0 otherwise.
+contains a 1 for the observed category and 0 otherwise. Missing values
+(including NaN) form a single explicit \verb{<NA>} category if present.
+Categories are ordered by first occurrence, and unused factor levels are
+omitted. Empty labels are named \verb{<empty>}; colliding display labels receive
+unique suffixes.
 }
 \details{
 If a data frame is supplied, a column containing the categorical variable
-must be specified via `col`, unless the data frame contains exactly one
+must be specified via \code{col}, unless the data frame contains exactly one
 column.
 }
 \examples{

@@ -11,6 +11,22 @@ scale_y_reordered(..., sep = "___")
 
 \item{sep}{internal separator}
 }
+\value{
+A ggplot2 discrete y-axis scale.
+}
 \description{
 Fix axis text from reorder_within
+}
+\examples{
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  df <- data.frame(item = rep(c("a", "b"), 2),
+                   value = c(1, 3, 4, 2),
+                   group = rep(c("first", "second"), each = 2))
+  ggplot2::ggplot(df, ggplot2::aes(
+    x = value, y = reorder_within(item, value, group)
+  )) +
+    ggplot2::geom_col() +
+    ggplot2::facet_wrap(~group, scales = "free_y") +
+    scale_y_reordered()
+}
 }

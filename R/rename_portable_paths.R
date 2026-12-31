@@ -262,6 +262,13 @@ plan_portable_renames <- function(before, after) {
 #' rename_portable_paths(before, after, dry_run = FALSE)
 #' unlink(root, recursive = TRUE)
 rename_portable_paths <- function(before, after, dry_run = TRUE) {
+
+    .ensure_package("stringi")
+
+    if (.Platform$OS.type == "windows") {
+        .ensure_package("fs")
+    }
+
     if (!is.logical(dry_run) || length(dry_run) != 1L || is.na(dry_run)) {
         stop("dry_run must be TRUE or FALSE.", call. = FALSE)
     }

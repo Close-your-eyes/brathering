@@ -1,11 +1,11 @@
 #!/usr/bin/env Rscript
 
 # Load without launching:
-#   source("image_sorter.R")
-#   image_sorter("images", "keep", "reject", rate = 2, select_key = "a")
+#   source("img_sorter.R")
+#   img_sorter("images", "keep", "reject", rate = 2, select_key = "a")
 #
 # Or run from a terminal:
-#   Rscript image_sorter.R --input ./images --folder-a ./keep \
+#   Rscript img_sorter.R --input ./images --folder-a ./keep \
 #     --folder-b ./reject --rate 2 --select-key a --mode move
 
 #' Sort images into two folders using timed keyboard selection
@@ -48,7 +48,7 @@
 #' @details
 #' Install the \pkg{shiny} package before calling this function. Sourcing this
 #' file only defines functions: it does not start the app, inspect image
-#' directories, or move files. Call \code{image_sorter()} to start the app.
+#' directories, or move files. Call \code{img_sorter()} to start the app.
 #'
 #' The app starts paused. Press Start to begin automatic advancement. Selection
 #' remains latched for the current image after the key or button is released,
@@ -82,9 +82,9 @@
 #'
 #' Command-line use is also supported, for example:
 #' \preformatted{
-#' Rscript image_sorter.R --input ./images --rate 2 --select-key a --mode copy
+#' Rscript img_sorter.R --input ./images --rate 2 --select-key a --mode copy
 #' }
-#' Use \code{Rscript image_sorter.R --help} for all command-line options.
+#' Use \code{Rscript img_sorter.R --help} for all command-line options.
 #'
 #' @returns Invisibly \code{NULL} after the app stops. The function performs
 #'   file-system side effects according to \code{mode}; it does not return the
@@ -93,11 +93,8 @@
 #'   \url{https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key}
 #' @examples
 #' \dontrun{
-#' # For standalone use, load this file once:
-#' source("image_sorter.R")
-#'
 #' # Tap A once to select the visible image; otherwise it goes to reject.
-#' image_sorter(
+#' img_sorter(
 #'   input_dir = "images",
 #'   folder_a = "keep",
 #'   folder_b = "reject",
@@ -108,7 +105,7 @@
 #' )
 #'
 #' # Use Enter instead, at one image every two seconds.
-#' image_sorter(
+#' img_sorter(
 #'   input_dir = "images",
 #'   folder_a = "keep",
 #'   folder_b = "reject",
@@ -551,16 +548,16 @@ img_sorter <- function(input_dir = "images",
 }
 
 # Internal CLI adapter; source() does not invoke it.
-.image_sorter_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
+.image_sorter_cli <- function(args = commandArgs(trailingOnly = TRUE), launch = img_sorter) {
     usage <- paste(
         "Usage:",
-        "  Rscript image_sorter.R [options]",
+        "  Rscript img_sorter.R [options]",
         "",
         "Options:",
         "  --input PATH       Folder containing images (default: images)",
         "  --folder-a PATH    Destination for selected images (default: folder_a)",
         "  --folder-b PATH    Destination for unselected images (default: folder_b)",
-        "  --rate N           Images per second; may be fractional (default: 2)",
+        "  --rate N           Images per second; may be fractional (default: 0.5)",
         "  --select-key KEY   Selection key, e.g. a, Enter, Space (default: Space)",
         "  --advance-on-select  Show the next image immediately after selection",
         "  --mode move|copy   Move or copy source files (default: move)",
@@ -571,8 +568,8 @@ img_sorter <- function(input_dir = "images",
         "  --help             Show this help",
         "",
         "From R:",
-        "  source(\"image_sorter.R\")",
-        "  image_sorter(\"images\", \"keep\", \"reject\", select_key = \"a\")",
+        "  source(\"img_sorter.R\")",
+        "  img_sorter(\"images\", \"keep\", \"reject\", select_key = \"a\")",
         sep = "\n"
     )
     if (any(args %in% c("--help", "-h"))) {
@@ -622,7 +619,7 @@ img_sorter <- function(input_dir = "images",
     for (argument in intersect(c("rate", "port"), names(options))) {
         options[[argument]] <- suppressWarnings(as.numeric(options[[argument]]))
     }
-    do.call(image_sorter, options)
+    do.call(launch, options)
 }
 
 if (sys.nframe() == 0L && !interactive()) {

@@ -99,7 +99,8 @@
 #'                     windowsizes = c(1))
 #' plot2(res, color = "extrm", legend = NULL)
 #' # artificial data with noise
-#' x <- generate_synthetic_ts(length = 2000)
+#' set.seed(1)
+#' x <- sin(seq(0, 8 * pi, length.out = 2000)) + rnorm(2000, sd = 0.05)
 #' # use smoothing reduce the noise - otherwise there is no monotonic stretch
 #' y <- find_peaks(x = x, smooth = TRUE)
 #' plot2(y, color = "extrm", legend = FALSE)

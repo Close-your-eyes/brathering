@@ -14,7 +14,7 @@
 #'
 #' @details
 #' Type `q` or `quit` at a score prompt to return a partial result. Pass that
-#' data frame back to `score_images()` to resume. Use `saveRDS()` and
+#' data frame back to `img_scoring()` to resume. Use `saveRDS()` and
 #' `readRDS()` to preserve the scores and scale across R sessions.
 #'
 #' File extensions are matched case-insensitively. The function reports and
@@ -24,13 +24,15 @@
 #' @return A data frame with `image_path` and integer `score` columns in input
 #'   order. Unscored images have `NA` scores. Any additional columns in the
 #'   input data frame are preserved. A partial result stores the maximum
-#'   score in its `score_max` attribute.
+#'   score in its `score_max` attribute. Results are returned to the caller;
+#'   the function does not assign them to the global environment.
+#' @md
 #' @export
 #' @examples
 #' \dontrun{
 #' paths <- list.files("images", full.names = TRUE)
-#' partial <- score_images(paths, x = 10)  # Type q to quit early.
-#' scores <- score_images(partial)
+#' partial <- img_scoring(paths, x = 10)  # Type q to quit early.
+#' scores <- img_scoring(partial)
 #' }
 img_scoring <- function(paths, x = 5L, preload = TRUE) {
     results <- NULL
@@ -97,7 +99,7 @@ img_scoring <- function(paths, x = 5L, preload = TRUE) {
         return(results)
     }
     if (!interactive()) {
-        stop("Run score_images() in an interactive R console.")
+        stop("Run img_scoring() in an interactive R console.")
     }
     if (!requireNamespace("magick", quietly = TRUE)) {
         stop("Install the magick package with install.packages('magick').")
@@ -138,6 +140,5 @@ img_scoring <- function(paths, x = 5L, preload = TRUE) {
         }
     }
 
-    scoring_results <<- results
     return(results)
 }

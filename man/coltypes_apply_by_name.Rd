@@ -10,22 +10,24 @@ coltypes_apply_by_name(df, coltypes)
 \item{df}{A data frame or data-frame-like object.}
 
 \item{coltypes}{A named character vector containing the desired column
-types. Factor levels may be supplied through its `"factor_levels"`
+types. Factor levels may be supplied through its \code{"factor_levels"}
 attribute.}
 }
 \value{
-`df` with the specified columns converted to their requested
-  types.
+\code{df} with the specified columns converted to their requested
+types.
 }
 \description{
 Converts selected columns of a data frame to the types specified in a
-named character vector. When `coltypes` was created by
-[coltypes_record()], stored factor levels are restored to their respective
-columns, including levels not present in the current data.
+named character vector. When \code{coltypes} was created by
+\code{\link[=coltypes_record]{coltypes_record()}}, stored factor levels are restored to their respective
+columns, including levels not present in the current data. Ordered factors
+are restored as ordered factors. Converting a factor to integer or numeric
+uses its displayed labels, not its internal level codes.
 }
 \details{
-Supported types are `"integer"`, `"numeric"`, `"character"`, `"logical"`,
-`"factor"`, `"Date"`, and `"POSIXct"`. Unrecognized types leave the
+Supported types are \code{"integer"}, \code{"numeric"}, \code{"character"}, \code{"logical"},
+\code{"factor"}, \code{"ordered"}, \code{"Date"}, and \code{"POSIXct"}. Unrecognized types leave the
 corresponding columns unchanged.
 }
 \examples{

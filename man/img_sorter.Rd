@@ -73,7 +73,7 @@ image for folder A. Images not selected go to folder B.
 \details{
 Install the \pkg{shiny} package before calling this function. Sourcing this
 file only defines functions: it does not start the app, inspect image
-directories, or move files. Call \code{image_sorter()} to start the app.
+directories, or move files. Call \code{img_sorter()} to start the app.
 
 The app starts paused. Press Start to begin automatic advancement. Selection
 remains latched for the current image after the key or button is released,
@@ -107,17 +107,14 @@ browser tabs or concurrent instances.
 
 Command-line use is also supported, for example:
 \preformatted{
-Rscript image_sorter.R --input ./images --rate 2 --select-key a --mode copy
+Rscript img_sorter.R --input ./images --rate 2 --select-key a --mode copy
 }
-Use \code{Rscript image_sorter.R --help} for all command-line options.
+Use \code{Rscript img_sorter.R --help} for all command-line options.
 }
 \examples{
 \dontrun{
-# For standalone use, load this file once:
-source("image_sorter.R")
-
 # Tap A once to select the visible image; otherwise it goes to reject.
-image_sorter(
+img_sorter(
   input_dir = "images",
   folder_a = "keep",
   folder_b = "reject",
@@ -128,7 +125,7 @@ image_sorter(
 )
 
 # Use Enter instead, at one image every two seconds.
-image_sorter(
+img_sorter(
   input_dir = "images",
   folder_a = "keep",
   folder_b = "reject",

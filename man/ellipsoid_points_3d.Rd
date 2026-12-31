@@ -16,7 +16,7 @@ ellipsoid_points_3d(
 \item{mu}{A numeric vector of length 3 specifying the center of the ellipsoid (default \code{c(0,0,0)}).}
 
 \item{covmat}{A 3x3 covariance matrix (or a vector of 9 elements) defining the shape of the ellipsoid.
-If a vector is provided, it is converted to a 3x3 matrix in row-major order.}
+If a vector is provided, it is converted to a 3x3 matrix in column-major order.}
 
 \item{n_theta}{Number of points in the azimuthal angle (theta) direction (default 50).}
 
@@ -32,18 +32,15 @@ This function generates points on the surface of an ellipsoid defined by a cente
 The ellipsoid is scaled by the factor \code{c} (typically 1 for standard deviation ellipses).
 }
 \examples{
-# Default unit sphere centered at origin
-pts <- ellipsoid_points_3d()
-
-# Ellipsoid with elongation along x-axis (5x, 1x, 1x)
-pts2 <- ellipsoid_points_3d(covmat = c(5,0,0, 0,1,0, 0,0,1))
-
-# Custom center and scaling
-pts3 <- ellipsoid_points_3d(mu = c(2, -1, 3), covmat = c(2,0,0, 0,3,0, 0,0,1), c = 2)
-brathering::plot3d(ellipsoid_points_3d())
-brathering::plot3d(ellipsoid_points_3d(covmat = c(5,0,0, 0,1,0, 0,0,1)))
-brathering::plot3d(ellipsoid_points_3d_ran())
-brathering::plot3d(ellipsoid_points_3d(covmat = rotate_cov_3d(c(5,0,0, 0,1,0, 0,0,1), Rz = 0)))
-# does it work?
-brathering::plot3d(ellipsoid_points_3d(covmat = rotate_cov_3d(c(5,0,0, 0,1,0, 0,0,1), Rz = pi)))
+# This is an internal helper, not part of the exported API.
+pts <- brathering:::ellipsoid_points_3d()
+head(pts)
+pts2 <- brathering:::ellipsoid_points_3d(covmat = diag(c(5, 1, 1)))
+pts3 <- brathering:::ellipsoid_points_3d(
+  mu = c(2, -1, 3), covmat = diag(c(2, 3, 1)), c = 2
+)
+rotated <- brathering:::ellipsoid_points_3d(
+  covmat = rotate_cov_3d(diag(c(5, 1, 1)), Rz = pi / 4)
+)
 }
+\keyword{internal}

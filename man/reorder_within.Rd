@@ -17,12 +17,24 @@ reorder_within(x, by, within, fun = mean, sep = "___")
 
 \item{sep}{internal separator}
 }
+\value{
+A factor whose levels encode the grouping variable and the
+  within-group ordering.
+}
 \description{
 Reorder axis text across facets or any column
 }
 \examples{
-\dontrun{
-ggplot(df, aes(x = reorder_within(x, num_order_col, group))) +
+df <- data.frame(item = rep(c("a", "b"), 2),
+                 value = c(1, 3, 4, 2),
+                 group = rep(c("first", "second"), each = 2))
+reorder_within(df$item, df$value, df$group)
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  ggplot2::ggplot(df, ggplot2::aes(
+    x = reorder_within(item, value, group), y = value
+  )) +
+    ggplot2::geom_col() +
+    ggplot2::facet_wrap(~group, scales = "free_x") +
     scale_x_reordered()
 }
 }

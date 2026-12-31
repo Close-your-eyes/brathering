@@ -19,22 +19,26 @@ ellipse_points_2d(
 
 \item{n}{number of points}
 
-\item{c}{radius or size factor}
+\item{c}{Nonnegative scaling factor for the covariance matrix;
+semi-axis lengths are proportional to \code{sqrt(c)}.}
+
+\item{tol}{Numeric tolerance for detecting negative scale factors and
+negative covariance eigenvalues.}
 }
 \value{
-data frame
+An \code{n} by 2 matrix with columns \code{x} and \code{y}.
 }
 \description{
 Sample points on ellipse with cov matrix
 }
 \examples{
-library(ggplot2)
-ggplot(mapping = aes(x,y)) +
-geom_point(data = ellipse_points_2d()) +
-    geom_point(data = ellipse_points_2d(c = 3), color = "firebrick") +
-    geom_point(data = ellipse_points_2d(mu = c(1,1), covmat = c(4,0,0,1)), color = "cornflowerblue") +
-    geom_point(data = ellipse_points_2d(mu = c(-1,-1), covmat = c(4,3,0,1)), color = "forestgreen") +
-    geom_point(data = ellipse_points_2d(mu = c(-1,-1), covmat = c(4,0,3,1)), color = "hotpink") +
-    geom_point(data = ellipse_points_2d(mu = c(1,-1), covmat = c(4,2,2,2)), color = "grey60") +
-    coord_equal()
+pts <- ellipse_points_2d()
+plot(pts, asp = 1, type = "l", xlim = c(-4, 4), ylim = c(-4, 4))
+lines(ellipse_points_2d(c = 3), col = "firebrick")
+lines(ellipse_points_2d(mu = c(1, 1), covmat = c(4, 0, 0, 1)),
+      col = "cornflowerblue")
+lines(ellipse_points_2d(mu = c(-1, -1), covmat = c(4, 1, 1, 1)),
+      col = "forestgreen")
+lines(ellipse_points_2d(mu = c(-1, -1), covmat = c(4, -1, -1, 1)),
+      col = "hotpink")
 }

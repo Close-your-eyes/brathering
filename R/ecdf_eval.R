@@ -11,7 +11,6 @@
 #'
 #' @return A tibble with one row per group and cutoff
 #' @export
-#' @examples
 ecdf_eval <- function(df,
                       valuecol,
                       cutoff,

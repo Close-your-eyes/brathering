@@ -16,6 +16,11 @@
 #' @param sort_values A single logical value. If `TRUE`, values within each
 #'   group and column are sorted before collapsing. Missing values are placed
 #'   last.
+#' @param reversible If \code{TRUE} (the default), require
+#'   \code{unique_values = FALSE} and \code{sort_values = FALSE} so that
+#'   values remain aligned across columns for expansion. Column types and
+#'   missing-value distinctions are not preserved. Set to \code{FALSE} to
+#'   allow deduplication or sorting.
 #' @param collapse A single non-empty, non-missing character string used to
 #'   separate collapsed values. The string must not already occur in any
 #'   column of `data`.

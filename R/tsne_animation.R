@@ -8,16 +8,24 @@
 #' @param out_file output video file
 #' @param animate_args args to gganimate::animate
 #' @param ffmpeg_renderer_args args to gganimate::ffmpeg_renderer
-#' @param y_col_fun color function for
+#' @param y_col_fun ggplot2 color scale used when \code{y} is supplied.
+#' @param view_fun A gganimate view object controlling how the axes change
+#'   across frames, such as \code{gganimate::view_follow()}.
 #'
 #' @returns raw tsne coordinates and gganimate-ggplot for re-rendering
 #' @export
 #'
 #' @examples
-#' tsneanim <- tsne_animation(x = hinze@reductions[["pca"]]@cell.embeddings,
-#'                            y = hinze@meta.data[,"celltype_muto",drop = F],
-#'                            mc.cores = 10)
-#'                            # how to zoom smoothly between different time intervals
+#' # Requires an installed FIt-SNE executable and FFmpeg.
+#' \dontrun{
+#' x <- as.matrix(iris[, 1:4])
+#' y <- data.frame(species = iris$Species)
+#' tsneanim <- tsne_animation(
+#'   x = x, y = y, max_iters = c(250, 500, 750),
+#'   out_file = tempfile(fileext = ".mp4"),
+#'   ffmpeg_renderer_args = list(ffmpeg = Sys.which("ffmpeg"))
+#' )
+#' }
 tsne_animation <- function(x,
                            y = NULL,
                            max_iters = c(1:9, seq(10,200,10), seq(250, 800, 50)),

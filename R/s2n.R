@@ -6,8 +6,6 @@
 #'
 #' @returns numeric vector
 #' @export
-#'
-#' @examples
 s2n <- function(mat1, mat2, eps = 1e-6) {
     brathering:::.ensure_packages(c("Matrix"))
 
@@ -60,8 +58,6 @@ s2n <- function(mat1, mat2, eps = 1e-6) {
 #'
 #' @returns numeric vector
 #' @export
-#'
-#' @examples
 rowsds <- function(x) {
     brathering:::.ensure_packages(c("Matrix"))
     m  <- Matrix::rowMeans(x)

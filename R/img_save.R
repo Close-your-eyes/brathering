@@ -9,7 +9,7 @@
 #'
 #' @param plotdata plotdata
 #' @param filename filename
-#' @param device device
+#' @param device Name of the graphics device, such as `"png"`.
 #' @param path filepath
 #' @param width w
 #' @param height h
@@ -26,14 +26,23 @@
 #' @export
 #'
 #' @examples
-#' tt <- data.frame(x = rnorm(20), y = rnorm(20))
-#' options(im_path = "~/Desktop")
-#' img_save(plotdata = tt)
-#' img_save(plotdata = tt, plotfun = brathering::plot2, plotfun_args = list(size = 1))
+#' if (capabilities("png")) {
+#'   tt <- data.frame(x = 1:20, y = sqrt(1:20))
+#'   path <- tempfile("img-save-")
+#'   img_save(plotdata = tt, path = path, device = "png")
+#'   if (requireNamespace("colrr", quietly = TRUE) &&
+#'       requireNamespace("scales", quietly = TRUE) &&
+#'       requireNamespace("scattermore", quietly = TRUE)) {
+#'     img_save(plotdata = tt, path = path, device = "png",
+#'              plotfun = brathering::plot2,
+#'              plotfun_args = list(size = 1))
+#'   }
+#'   unlink(path, recursive = TRUE)
+#' }
 img_save <- function(plotdata,
                      plotfun = plot,
                      filename = paste0(deparse(substitute(plotdata)), ".", device),
-                     device = c("ragg::agg_png", "png", "tiff", "jpeg", "bmp"),
+                     device = c("png", "tiff", "jpeg", "bmp"),
                      path = getOption("im_path", default = getwd()),
                      width = 8,
                      height = NULL,

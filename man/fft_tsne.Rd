@@ -89,15 +89,11 @@ N/exaggeration_factor < 200.}
 
 \item{n_trees}{used in conjunction with search_k}
 
-\item{search_k}{if (search_k == -1) {
-  if (perplexity > 0) {
-    search_k <- n_trees * perplexity * 3
-  } else if (perplexity == 0) {
-    search_k <- n_trees * max(perplexity_list) * 3
-  } else {
-    search_k <- n_trees * K
-  }
-}}
+\item{search_k}{Number of nodes inspected during the approximate
+nearest-neighbor search. With \code{-1}, use
+\code{n_trees * perplexity * 3} for positive perplexity,
+\code{n_trees * max(perplexity_list) * 3} for zero perplexity,
+or \code{n_trees * K} for negative perplexity.}
 
 \item{rand_seed}{random seed. passed to set.seed when not equal to -1.}
 
@@ -139,6 +135,11 @@ May require OpenMP.}
 
 \item{perplexity_list}{if perplexity==0 then perplexity combination will
 be used with values taken from perplexity_list.}
+
+\item{get_costs}{Logical; request the optimization cost at each
+iteration in addition to the embedding. Currently, leave this
+\code{FALSE}: the final dimension-name assignment expects a matrix
+rather than the list produced when this option is enabled.}
 
 \item{df}{Degree of freedom of t-distribution, must be greater than 0.
 Values smaller than 1 correspond to heavier tails, which can often

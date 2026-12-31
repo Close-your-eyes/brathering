@@ -69,8 +69,6 @@ stack2 <- function(x,
 #' Note that uniqueness is determined only on the `value` column.
 #'
 #' @export
-#'
-#' @examples
 list_unique <- function(x) {
 
     y <- dplyr::distinct(stack2(x), value, .keep_all = T)

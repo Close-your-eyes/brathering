@@ -3,21 +3,24 @@
 #' @param mu center coordinates
 #' @param covmat covariance matrix
 #' @param n number of points
-#' @param c radius or size factor
+#' @param c Nonnegative scaling factor for the covariance matrix;
+#'   semi-axis lengths are proportional to \code{sqrt(c)}.
+#' @param tol Numeric tolerance for detecting negative scale factors and
+#'   negative covariance eigenvalues.
 #'
-#' @returns data frame
+#' @returns An \code{n} by 2 matrix with columns \code{x} and \code{y}.
 #' @export
 #'
 #' @examples
-#' library(ggplot2)
-#' ggplot(mapping = aes(x,y)) +
-#' geom_point(data = ellipse_points_2d()) +
-#'     geom_point(data = ellipse_points_2d(c = 3), color = "firebrick") +
-#'     geom_point(data = ellipse_points_2d(mu = c(1,1), covmat = c(4,0,0,1)), color = "cornflowerblue") +
-#'     geom_point(data = ellipse_points_2d(mu = c(-1,-1), covmat = c(4,3,0,1)), color = "forestgreen") +
-#'     geom_point(data = ellipse_points_2d(mu = c(-1,-1), covmat = c(4,0,3,1)), color = "hotpink") +
-#'     geom_point(data = ellipse_points_2d(mu = c(1,-1), covmat = c(4,2,2,2)), color = "grey60") +
-#'     coord_equal()
+#' pts <- ellipse_points_2d()
+#' plot(pts, asp = 1, type = "l", xlim = c(-4, 4), ylim = c(-4, 4))
+#' lines(ellipse_points_2d(c = 3), col = "firebrick")
+#' lines(ellipse_points_2d(mu = c(1, 1), covmat = c(4, 0, 0, 1)),
+#'       col = "cornflowerblue")
+#' lines(ellipse_points_2d(mu = c(-1, -1), covmat = c(4, 1, 1, 1)),
+#'       col = "forestgreen")
+#' lines(ellipse_points_2d(mu = c(-1, -1), covmat = c(4, -1, -1, 1)),
+#'       col = "hotpink")
 ellipse_points_2d <- function(mu = c(0,0),
                               covmat = matrix(c(1, 0, 0, 1), nrow = 2),
                               n = 100,
@@ -73,23 +76,23 @@ ellipse_points_2d <- function(mu = c(0,0),
 
 
 
-#' Title
+#' Rotate a two-dimensional covariance matrix
 #'
-#' @param covmat
-#' @param theta
+#' @param covmat A 2 by 2 covariance matrix or a numeric vector of length 4
+#'   in column-major order.
+#' @param theta Rotation angle in radians.
 #'
-#' @returns
+#' @returns The rotated 2 by 2 covariance matrix.
 #' @export
 #'
 #' @examples
-#' library(ggplot2)
-#' ggplot(mapping = aes(x,y)) +
-#'     # 90°
-#'     geom_point(data = ellipse_points_2d(mu = c(1,1), covmat = rotate_cov_2d(c(4,0,0,1), pi/2)), color = "firebrick") +
-#'     # 45°
-#'     geom_point(data = ellipse_points_2d(mu = c(1,1), covmat = rotate_cov_2d(c(4,0,0,1), pi/4)), color = "forestgreen") +
-#'     geom_point(data = ellipse_points_2d(mu = c(1,1), covmat = c(4,0,0,1)), color = "cornflowerblue") +
-#'     coord_equal()
+#' covmat <- diag(c(4, 1))
+#' plot(ellipse_points_2d(covmat = covmat), type = "l", asp = 1,
+#'      xlim = c(-2, 2), ylim = c(-2, 2))
+#' lines(ellipse_points_2d(covmat = rotate_cov_2d(covmat, pi / 2)),
+#'       col = "firebrick")
+#' lines(ellipse_points_2d(covmat = rotate_cov_2d(covmat, pi / 4)),
+#'       col = "forestgreen")
 rotate_cov_2d <- function(covmat = c(1,0, 0,1),
                        theta = pi*0) {
     if (!is.matrix(covmat)) {
@@ -112,28 +115,25 @@ rotate_cov_2d <- function(covmat = c(1,0, 0,1),
 #'
 #' @param mu A numeric vector of length 3 specifying the center of the ellipsoid (default \code{c(0,0,0)}).
 #' @param covmat A 3x3 covariance matrix (or a vector of 9 elements) defining the shape of the ellipsoid.
-#'   If a vector is provided, it is converted to a 3x3 matrix in row-major order.
+#'   If a vector is provided, it is converted to a 3x3 matrix in column-major order.
 #' @param n_theta Number of points in the azimuthal angle (theta) direction (default 50).
 #' @param n_phi Number of points in the polar angle (phi) direction (default 25).
 #' @param c Scaling factor for the ellipsoid (default 1). Controls the size (e.g., c=1 for 1 standard deviation).
 #'
+#' @keywords internal
 #' @return A matrix with 3 columns ("x", "y", "z") and \code{n_theta * n_phi} rows, representing points on the ellipsoid surface.
 #'
 #' @examples
-#' # Default unit sphere centered at origin
-#' pts <- ellipsoid_points_3d()
-#'
-#' # Ellipsoid with elongation along x-axis (5x, 1x, 1x)
-#' pts2 <- ellipsoid_points_3d(covmat = c(5,0,0, 0,1,0, 0,0,1))
-#'
-#' # Custom center and scaling
-#' pts3 <- ellipsoid_points_3d(mu = c(2, -1, 3), covmat = c(2,0,0, 0,3,0, 0,0,1), c = 2)
-#' brathering::plot3d(ellipsoid_points_3d())
-#' brathering::plot3d(ellipsoid_points_3d(covmat = c(5,0,0, 0,1,0, 0,0,1)))
-#' brathering::plot3d(ellipsoid_points_3d_ran())
-#' brathering::plot3d(ellipsoid_points_3d(covmat = rotate_cov_3d(c(5,0,0, 0,1,0, 0,0,1), Rz = 0)))
-#' # does it work?
-#' brathering::plot3d(ellipsoid_points_3d(covmat = rotate_cov_3d(c(5,0,0, 0,1,0, 0,0,1), Rz = pi)))
+#' # This is an internal helper, not part of the exported API.
+#' pts <- brathering:::ellipsoid_points_3d()
+#' head(pts)
+#' pts2 <- brathering:::ellipsoid_points_3d(covmat = diag(c(5, 1, 1)))
+#' pts3 <- brathering:::ellipsoid_points_3d(
+#'   mu = c(2, -1, 3), covmat = diag(c(2, 3, 1)), c = 2
+#' )
+#' rotated <- brathering:::ellipsoid_points_3d(
+#'   covmat = rotate_cov_3d(diag(c(5, 1, 1)), Rz = pi / 4)
+#' )
 ellipsoid_points_3d <- function(mu = c(0,0,0),
                                 covmat = c(1,0,0, 0,1,0, 0,0,1),
                                 n_theta = 50,
@@ -166,17 +166,24 @@ ellipsoid_points_3d <- function(mu = c(0,0,0),
     pts
 }
 
-#' Title
+#' Sample random points on an ellipsoid
 #'
-#' @param mu
-#' @param covmat
-#' @param n
-#' @param c
+#' @param mu Numeric vector of length 3 giving the center of the ellipsoid.
+#' @param covmat Symmetric positive semidefinite 3 by 3 covariance matrix,
+#'   or a numeric vector of length 9 in column-major order.
+#' @param n Number of random points to generate.
+#' @param c Nonnegative scaling factor for the covariance matrix;
+#'   semi-axis lengths are proportional to \code{sqrt(c)}.
 #'
-#' @returns
+#' @returns An \code{n} by 3 matrix with columns \code{x}, \code{y},
+#'   and \code{z}. Points are generated by transforming random unit-sphere
+#'   directions, not by uniformly sampling ellipsoid surface area.
 #' @export
 #'
 #' @examples
+#' set.seed(1)
+#' pts <- ellipsoid_points_3d_ran(covmat = diag(c(4, 1, 1)), n = 100)
+#' head(pts)
 ellipsoid_points_3d_ran <- function(
         mu = c(0,0,0),
         covmat = c(1,0,0, 0,1,0, 0,0,1),
@@ -203,18 +210,20 @@ ellipsoid_points_3d_ran <- function(
 
 
 
-#' Title
+#' Rotate a three-dimensional covariance matrix
 #'
-#' @param covmat
-#' @param Rx
-#' @param Ry
-#' @param Rz
+#' @param covmat A 3 by 3 covariance matrix or a numeric vector of length 9
+#'   in column-major order.
+#' @param Rx Rotation about the x-axis in radians.
+#' @param Ry Rotation about the y-axis in radians.
+#' @param Rz Rotation about the z-axis in radians.
 #'
-#' @returns
+#' @returns The rotated 3 by 3 covariance matrix, applying the x-, y-,
+#'   then z-axis rotations.
 #' @export
 #'
 #' @examples
-#' rotate_cov_3d()
+#' rotate_cov_3d(diag(c(4, 2, 1)), Rz = pi / 4)
 rotate_cov_3d <- function(covmat = c(1,0,0, 0,1,0, 0,0,1),
                           Rx = 0*pi,
                           Ry = 0*pi,
@@ -261,7 +270,7 @@ rotate_cov_3d <- function(covmat = c(1,0,0, 0,1,0, 0,0,1),
 #' @param j dim2 to rotate
 #' @param theta angle in radians
 #'
-#' @returns
+#' @returns An \code{n} by \code{n} Givens rotation matrix.
 #' @export
 #'
 #' @examples

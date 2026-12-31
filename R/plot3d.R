@@ -19,6 +19,8 @@
 #' @export
 #'
 #' @examples
+#' # Run interactively with a graphical or browser viewer.
+#' \dontrun{
 #' df <- data.frame(
 #' x = rnorm(1000),
 #' y = rnorm(1000),
@@ -42,6 +44,7 @@
 #'        color = "name", legend = FALSE)
 #' plot3d(dplyr::bind_cols(landscape), x = "x4", y = "x5", z = "x6",
 #'        color = "name", legend = FALSE)
+#' }
 plot3d <- function(object,
                    x,
                    y,

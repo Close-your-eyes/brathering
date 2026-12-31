@@ -15,6 +15,9 @@ givens_rotation(n, i, j, theta)
 
 \item{theta}{angle in radians}
 }
+\value{
+An \code{n} by \code{n} Givens rotation matrix.
+}
 \description{
 Rotates the plane of 2 dimensions
 }

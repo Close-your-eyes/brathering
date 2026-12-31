@@ -47,7 +47,9 @@ df2 <- data.frame(x = rnorm(2000, mean = 10, sd = 1),
                   group = "2")
 df <- rbind(df1, df2)
 cdf <- get_contour_2d(x = df, group = "group", levels = 0.2)
-ggplot(df, aes(x, y)) +
-    geom_point(alpha = 0.3, aes(color = group)) +
-    geom_path(data = cdf, aes(x, y, group = combined_group))
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  ggplot2::ggplot(df, ggplot2::aes(x, y)) +
+    ggplot2::geom_point(alpha = 0.3, ggplot2::aes(color = group)) +
+    ggplot2::geom_path(data = cdf, ggplot2::aes(x, y, group = combined_group))
+}
 }

@@ -3,6 +3,8 @@
 #' @param ggobj ggplot object
 #' @param rel_len relative length of axis
 #' @param add_names add axis titles?
+#' @param annotate_args Named list of additional arguments passed to
+#'   \code{ggplot2::annotate()} for axis-name text when \code{add_names} is true.
 #' @param arrow_args arguments to grid::arrow
 #' @param segment_args arguments to ggplot2::geom_segment
 #'
@@ -10,11 +12,12 @@
 #' @export
 #'
 #' @examples
-#' df <- data.frame(x = rnorm(20, 2, 1),
-#' y = rnorm(20, 3, 1))
-#' p <- ggplot(df, aes(x, y)) +
-#'     geom_point()
-#' gg_axes_arrows(p)
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   df <- data.frame(x = 1:10, y = (1:10)^2)
+#'   p <- ggplot2::ggplot(df, ggplot2::aes(x, y)) +
+#'     ggplot2::geom_point()
+#'   gg_axes_arrows(p)
+#' }
 gg_axes_arrows <- function(ggobj,
                            rel_len = 0.1,
                            add_names = T,

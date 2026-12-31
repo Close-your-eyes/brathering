@@ -26,6 +26,12 @@ within each group and column are removed before collapsing.}
 group and column are sorted before collapsing. Missing values are placed
 last.}
 
+\item{reversible}{If \code{TRUE} (the default), require
+\code{unique_values = FALSE} and \code{sort_values = FALSE} so that
+values remain aligned across columns for expansion. Column types and
+missing-value distinctions are not preserved. Set to \code{FALSE} to
+allow deduplication or sorting.}
+
 \item{collapse}{A single non-empty, non-missing character string used to
 separate collapsed values. The string must not already occur in any
 column of `data`.}

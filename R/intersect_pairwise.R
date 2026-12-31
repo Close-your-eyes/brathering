@@ -5,8 +5,6 @@
 #'
 #' @returns matrix
 #' @export
-#'
-#' @examples
 intersect_pairwise <- function(x,
                                as = c("sparse", "dense")) {
     brathering:::.ensure_packages(c("Matrix"))

@@ -2,7 +2,7 @@
 % Please edit documentation in R/ellipse_points_2d.R
 \name{rotate_cov_3d}
 \alias{rotate_cov_3d}
-\title{Title}
+\title{Rotate a three-dimensional covariance matrix}
 \usage{
 rotate_cov_3d(
   covmat = c(1, 0, 0, 0, 1, 0, 0, 0, 1),
@@ -11,9 +11,23 @@ rotate_cov_3d(
   Rz = 0 * pi
 )
 }
+\arguments{
+\item{covmat}{A 3 by 3 covariance matrix or a numeric vector of length 9
+in column-major order.}
+
+\item{Rx}{Rotation about the x-axis in radians.}
+
+\item{Ry}{Rotation about the y-axis in radians.}
+
+\item{Rz}{Rotation about the z-axis in radians.}
+}
+\value{
+The rotated 3 by 3 covariance matrix, applying the x-, y-,
+  then z-axis rotations.
+}
 \description{
-Title
+Rotate a three-dimensional covariance matrix
 }
 \examples{
-rotate_cov_3d()
+rotate_cov_3d(diag(c(4, 2, 1)), Rz = pi / 4)
 }

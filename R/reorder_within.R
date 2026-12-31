@@ -6,12 +6,21 @@
 #' @param fun what to apply 'by'
 #' @param sep internal separator
 #'
-#' @returns
+#' @returns A factor whose levels encode the grouping variable and the
+#'   within-group ordering.
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' ggplot(df, aes(x = reorder_within(x, num_order_col, group))) +
+#' df <- data.frame(item = rep(c("a", "b"), 2),
+#'                  value = c(1, 3, 4, 2),
+#'                  group = rep(c("first", "second"), each = 2))
+#' reorder_within(df$item, df$value, df$group)
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   ggplot2::ggplot(df, ggplot2::aes(
+#'     x = reorder_within(item, value, group), y = value
+#'   )) +
+#'     ggplot2::geom_col() +
+#'     ggplot2::facet_wrap(~group, scales = "free_x") +
 #'     scale_x_reordered()
 #' }
 reorder_within <- function(x, by, within, fun = mean, sep = "___") {
@@ -24,11 +33,19 @@ reorder_within <- function(x, by, within, fun = mean, sep = "___") {
 #' @param ... args to ggplot2::scale_x_discrete
 #' @param sep internal separator
 #'
-#' @returns
+#' @returns A ggplot2 discrete x-axis scale.
 #' @export
 #'
 #' @examples
-#' ggplot(df, aes(x = reorder_within(x, num_order_col, group))) +
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   df <- data.frame(item = rep(c("a", "b"), 2),
+#'                    value = c(1, 3, 4, 2),
+#'                    group = rep(c("first", "second"), each = 2))
+#'   ggplot2::ggplot(df, ggplot2::aes(
+#'     x = reorder_within(item, value, group), y = value
+#'   )) +
+#'     ggplot2::geom_col() +
+#'     ggplot2::facet_wrap(~group, scales = "free_x") +
 #'     scale_x_reordered()
 #' }
 scale_x_reordered <- function(..., sep = "___") {
@@ -42,11 +59,19 @@ scale_x_reordered <- function(..., sep = "___") {
 #' @param ... args to ggplot2::scale_y_discrete
 #' @param sep internal separator
 #'
-#' @returns
+#' @returns A ggplot2 discrete y-axis scale.
 #' @export
 #'
 #' @examples
-#' ggplot(df, aes(y = reorder_within(y, num_order_col, group))) +
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   df <- data.frame(item = rep(c("a", "b"), 2),
+#'                    value = c(1, 3, 4, 2),
+#'                    group = rep(c("first", "second"), each = 2))
+#'   ggplot2::ggplot(df, ggplot2::aes(
+#'     x = value, y = reorder_within(item, value, group)
+#'   )) +
+#'     ggplot2::geom_col() +
+#'     ggplot2::facet_wrap(~group, scales = "free_y") +
 #'     scale_y_reordered()
 #' }
 scale_y_reordered <- function(..., sep = "___") {

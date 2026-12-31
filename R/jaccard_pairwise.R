@@ -5,8 +5,6 @@
 #'
 #' @returns matrix
 #' @export
-#'
-#' @examples
 jaccard_pairwise <- function(x,
                              as = c("sparse", "dense")) {
 

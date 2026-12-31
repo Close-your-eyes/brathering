@@ -31,10 +31,11 @@ how often each combination of cell types would occur among doublets
 under random pairing.
 }
 \examples{
+# This is an internal helper, not part of the exported API.
 # statistical name: multivariate hypergeometrical distribution
 counts <- c(A = 30, B = 25, C = 45)
-species_pair_probabilities(counts)
-species_pair_probabilities(counts, mixed_only = TRUE)
+brathering:::species_pair_probabilities(counts)
+brathering:::species_pair_probabilities(counts, mixed_only = TRUE)
 
 # For one pair chosen in advance, compare its observed count with the expected
 # count. For example, if the model predicts 15\% A–B doublets and you observe 100
@@ -44,3 +45,4 @@ species_pair_probabilities(counts, mixed_only = TRUE)
 # expected_AB_probability, alternative = "greater"). Use the probability column
 # from the function for p.
 }
+\keyword{internal}

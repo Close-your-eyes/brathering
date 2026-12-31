@@ -43,5 +43,4 @@ combination, the function warns and keeps the first value in input order.
 df <- expand.grid(rname = letters[1:5], cname = LETTERS[5:1])
 df$value <- 1:25
 df_long_to_mat(df)
-df_long_to_mat_legacy(df)
 }

@@ -8,14 +8,20 @@ get_decimal_places(x, cut_zero = T)
 }
 \arguments{
 \item{x}{A numeric vector}
+
+\item{cut_zero}{Logical; strip trailing zeros from the formatted
+fractional part before counting digits. Defaults to \code{TRUE}.}
 }
 \value{
-An integer giving the number of decimal places in `x`. Returns
-`NA_integer_` if `x` is not finite (i.e., `Inf`, `-Inf`, or `NaN`).
+Counts of decimal places based on the formatted representation.
+  Returns \code{0} if every value has no decimal point, or \code{NA}
+  if any value is missing or non-finite. For vectors, formatting can
+  introduce trailing zeros shared across elements.
 }
 \description{
 Returns the number of decimal places in a finite numeric value by examining
-its decimal representation. Trailing zeros are ignored.
+its decimal representation. By default trailing zeros in the fractional
+part are ignored.
 }
 \examples{
 get_decimal_places(1)

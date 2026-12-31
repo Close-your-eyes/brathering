@@ -26,7 +26,8 @@ Defaults to `123`.}
 }
 \value{
 A named list of data frames. Names follow the pattern
-  `df_r{n_rows}_c{n_cols}`, and columns are named `V1`, `V2`, and so on.
+  \code{df_r} followed by the row count, \code{_c}, and the column count;
+  columns are named \code{V1}, \code{V2}, and so on.
 }
 \description{
 Generate a dataset for each combination of row count and column count,

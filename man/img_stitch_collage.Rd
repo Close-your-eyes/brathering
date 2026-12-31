@@ -172,7 +172,7 @@ purrr::map(names(ff2g), function(x) {
     collage <- brathering::img_stitch_collage(
         paths = ff2g[[x]],
         nrow =  ceiling(length(ff2g[[x]])/6),
-        output = file.path("/Users/chris/",  paste0(x, ".jpg")))
+        output = file.path(tempdir(), paste0(x, ".jpg")))
     magick::image_destroy(collage)
     invisible(gc())
 })

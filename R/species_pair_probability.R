@@ -20,11 +20,13 @@
 #'   the unrounded probability, and \code{percent} gives that probability
 #'   as a percentage rounded to two decimal places.
 #'
+#' @keywords internal
 #' @examples
+#' # This is an internal helper, not part of the exported API.
 #' # statistical name: multivariate hypergeometrical distribution
 #' counts <- c(A = 30, B = 25, C = 45)
-#' species_pair_probabilities(counts)
-#' species_pair_probabilities(counts, mixed_only = TRUE)
+#' brathering:::species_pair_probabilities(counts)
+#' brathering:::species_pair_probabilities(counts, mixed_only = TRUE)
 #'
 #' # For one pair chosen in advance, compare its observed count with the expected
 #' # count. For example, if the model predicts 15% A–B doublets and you observe 100

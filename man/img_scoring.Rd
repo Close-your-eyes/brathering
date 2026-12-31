@@ -8,39 +8,40 @@ img_scoring(paths, x = 5L, preload = TRUE)
 }
 \arguments{
 \item{paths}{A character vector of image paths or a data frame with
-`image_path` and `score` columns. When resuming from a data frame, only
-rows with `NA` scores are displayed.}
+\code{image_path} and \code{score} columns. When resuming from a data frame, only
+rows with \code{NA} scores are displayed.}
 
 \item{x}{A positive whole number giving the highest allowed score. The
-default is 5. When resuming a partial result, omitting `x` reuses its
+default is 5. When resuming a partial result, omitting \code{x} reuses its
 saved maximum.}
 
-\item{preload}{If `TRUE` (the default), decode all unscored images into
-memory before the first prompt. Use `FALSE` to load each image on demand.}
+\item{preload}{If \code{TRUE} (the default), decode all unscored images into
+memory before the first prompt. Use \code{FALSE} to load each image on demand.}
 }
 \value{
-A data frame with `image_path` and integer `score` columns in input
-  order. Unscored images have `NA` scores. Any additional columns in the
-  input data frame are preserved. A partial result stores the maximum
-  score in its `score_max` attribute.
+A data frame with \code{image_path} and integer \code{score} columns in input
+order. Unscored images have \code{NA} scores. Any additional columns in the
+input data frame are preserved. A partial result stores the maximum
+score in its \code{score_max} attribute. Results are returned to the caller;
+the function does not assign them to the global environment.
 }
 \description{
 Display images in input order and prompt for a whole-number score from 1
-through `x` in the R console.
+through \code{x} in the R console.
 }
 \details{
-Type `q` or `quit` at a score prompt to return a partial result. Pass that
-data frame back to `score_images()` to resume. Use `saveRDS()` and
-`readRDS()` to preserve the scores and scale across R sessions.
+Type \code{q} or \code{quit} at a score prompt to return a partial result. Pass that
+data frame back to \code{img_scoring()} to resume. Use \code{saveRDS()} and
+\code{readRDS()} to preserve the scores and scale across R sessions.
 
 File extensions are matched case-insensitively. The function reports and
 omits paths without a recognized image extension. Displaying images
-requires an interactive R session and the `magick` package.
+requires an interactive R session and the \code{magick} package.
 }
 \examples{
 \dontrun{
 paths <- list.files("images", full.names = TRUE)
-partial <- score_images(paths, x = 10)  # Type q to quit early.
-scores <- score_images(partial)
+partial <- img_scoring(paths, x = 10)  # Type q to quit early.
+scores <- img_scoring(partial)
 }
 }

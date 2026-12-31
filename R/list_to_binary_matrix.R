@@ -1,21 +1,25 @@
 #' Vector list to membership matrix or incidence matrix
 #'
-#' Create a membership matrix where 1s indicate membership.
+#' Create a membership matrix where positive entries indicate membership.
+#' Repeated elements within a vector are counted in its row.
 #' Names of x become rows, unique elements in x become columns.
 #'
 #' @param x (named) list of vectors
 #'
-#' @returns sparse binary matrix
+#' @returns A sparse matrix of membership counts (binary if each input
+#'   vector contains no repeated elements).
 #' @export
 #'
 #' @examples
-#' # molecular signature genes
-#' msigdb <- scexpr::gsea_get_msigdb()
-#' mat <- list_to_binary_matrix(msigdb$sets)
+#' if (requireNamespace("Matrix", quietly = TRUE)) {
+#'   # Small sets, such as groups of genes (no external data required).
+#'   sets <- list(set_a = c("A", "B"), set_b = c("B", "C"))
+#'   list_to_binary_matrix(sets)
 #'
-#' # prime factors
-#' y <- RcppAlgos::primeFactorizeSieve(1e2)
-#' mat2 <- list_to_binary_matrix(y) # not only 1s
+#'   # Repeated values are counted in the corresponding matrix cell.
+#'   factors <- list("12" = c(2, 2, 3), "15" = c(3, 5))
+#'   list_to_binary_matrix(factors)
+#' }
 list_to_binary_matrix <- function(x) {
     brathering:::.ensure_packages(c("Matrix"))
 

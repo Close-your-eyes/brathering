@@ -10,8 +10,6 @@
 #'
 #' @returns numeric: averaged p-value
 #' @export
-#'
-#' @examples
 combine_pvalues <- function(pvalues,
                             method = c("fisher", "stouffer"),
                             sample_sizes = NULL) {

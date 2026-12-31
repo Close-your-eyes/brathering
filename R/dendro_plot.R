@@ -49,6 +49,9 @@ dendro_plot <- function(corrmat = NULL,
                         distmat = NULL,
                         hclust_args = list(),
                         label_size = 3) {
+
+    brathering:::.ensure_package("ggdendro")
+
     fail <- function(message) stop(message, call. = FALSE)
     tol <- 1e-8
 

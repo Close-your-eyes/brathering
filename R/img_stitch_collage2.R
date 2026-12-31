@@ -40,14 +40,17 @@
 #' @md
 #' @export
 #' @examples
-#' photos <- magick::image_join(
-#'   magick::image_blank(120, 80, "steelblue"),
-#'   magick::image_blank(80, 120, "gold"),
-#'   magick::image_blank(100, 100, "tomato")
-#' )
-#' padded <- stitch_collage(photos, cols = 2, row_gap = 8, col_gap = 8)
-#' scaled <- stitch_collage(photos, cols = 2, row_mode = "scale", col_mode = "scale")
-#' magick::image_info(scaled)
+#' if (requireNamespace("magick", quietly = TRUE)) {
+#'   photos <- magick::image_join(
+#'     magick::image_blank(120, 80, "steelblue"),
+#'     magick::image_blank(80, 120, "gold"),
+#'     magick::image_blank(100, 100, "tomato")
+#'   )
+#'   padded <- img_stitch_collage2(photos, cols = 2, row_gap = 8, col_gap = 8)
+#'   scaled <- img_stitch_collage2(photos, cols = 2, row_mode = "scale",
+#'                                col_mode = "scale")
+#'   magick::image_info(scaled)
+#' }
 img_stitch_collage2 <- function(images,
                                 rows = 1,
                                 cols = NULL,

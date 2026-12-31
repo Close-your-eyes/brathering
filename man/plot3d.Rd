@@ -55,6 +55,8 @@ nothing but a plot plotted
 Create a 3D plot
 }
 \examples{
+# Run interactively with a graphical or browser viewer.
+\dontrun{
 df <- data.frame(
 x = rnorm(1000),
 y = rnorm(1000),
@@ -78,4 +80,5 @@ plot3d(dplyr::bind_cols(landscape), x = "x3", y = "x4", z = "x5",
        color = "name", legend = FALSE)
 plot3d(dplyr::bind_cols(landscape), x = "x4", y = "x5", z = "x6",
        color = "name", legend = FALSE)
+}
 }

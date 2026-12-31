@@ -1,11 +1,17 @@
 #' Pairwise jaccard indices
 #'
 #' @param x named list of vectors
-#' @param return
-#' @param calc_order
-#' @param return_plot
+#' @param return Which matrix entries to retain: \code{"all"},
+#'   \code{"upper_triangle"} (or \code{"upper"}),
+#'   \code{"lower_triangle"} (or \code{"lower"}), or
+#'   \code{"no_diagonal"} (or \code{"no_diag"}). Triangle options
+#'   exclude the diagonal.
+#' @param calc_order Logical; calculate a heatmap ordering using
+#'   \code{fcexpr::heatmap_ordering()} rather than input list order.
+#' @param return_plot Logical; include a heatmap in the result.
 #'
-#' @return list of jaccard index formats and plot
+#' @return A list with \code{df} (long-form indices), \code{mat}
+#'   (matrix), and \code{plot} (heatmap or \code{NULL}).
 #' @export
 #'
 #' @examples
@@ -14,7 +20,11 @@
 #' c <- letters[5:10]
 #' d <- letters[2:8]
 #' x <- list(a=a,b=b,c=c,d=d)
-#' jacdata <- jaccard_index_pairwise(x)
+#' if (requireNamespace("fcexpr", quietly = TRUE) &&
+#'     requireNamespace("ggplot2", quietly = TRUE) &&
+#'     requireNamespace("Matrix", quietly = TRUE)) {
+#'   jacdata <- jaccard_index_pairwise(x)
+#' }
 jaccard_index_pairwise <- function(x,
                                    return = c("all","upper_triangle", "lower_triangle", "no_diagonal",
                                               "upper", "lower", "no_diag"),

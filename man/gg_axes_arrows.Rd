@@ -20,6 +20,9 @@ gg_axes_arrows(
 
 \item{add_names}{add axis titles?}
 
+\item{annotate_args}{Named list of additional arguments passed to
+\code{ggplot2::annotate()} for axis-name text when \code{add_names} is true.}
+
 \item{arrow_args}{arguments to grid::arrow}
 
 \item{segment_args}{arguments to ggplot2::geom_segment}
@@ -31,9 +34,10 @@ ggplot object
 Add axes arrows to ggplot
 }
 \examples{
-df <- data.frame(x = rnorm(20, 2, 1),
-y = rnorm(20, 3, 1))
-p <- ggplot(df, aes(x, y)) +
-    geom_point()
-gg_axes_arrows(p)
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  df <- data.frame(x = 1:10, y = (1:10)^2)
+  p <- ggplot2::ggplot(df, ggplot2::aes(x, y)) +
+    ggplot2::geom_point()
+  gg_axes_arrows(p)
+}
 }

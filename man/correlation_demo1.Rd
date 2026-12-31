@@ -2,10 +2,14 @@
 % Please edit documentation in R/correlation_demo.R
 \name{correlation_demo1}
 \alias{correlation_demo1}
-\title{Title}
+\title{Demonstrate how correlation p-values depend on sample size and noise}
 \usage{
 correlation_demo1()
 }
+\value{
+A list of four ggplot objects, also printed. The simulation
+  can require substantial CPU time and memory.
+}
 \description{
-Title
+Demonstrate how correlation p-values depend on sample size and noise
 }

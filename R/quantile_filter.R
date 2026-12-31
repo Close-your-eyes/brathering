@@ -43,8 +43,6 @@ quantile_filter <- function(df,
 #'
 #' @returns data frame or matrix
 #' @export
-#'
-#' @examples
 quantile_filter2 <- function(x,
                              columns,
                              columns_select = F,

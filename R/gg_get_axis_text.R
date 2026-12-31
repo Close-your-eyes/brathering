@@ -4,8 +4,6 @@
 #'
 #' @returns list of x and y breaks
 #' @export
-#'
-#' @examples
 gg_get_axis_text <- function(ggobj) {
     brathering:::.ensure_packages(c("ggplot2"))
 

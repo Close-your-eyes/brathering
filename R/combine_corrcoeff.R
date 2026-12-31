@@ -6,8 +6,6 @@
 #'
 #' @returns average coeff, numeric
 #' @export
-#'
-#' @examples
 combine_corrcoeff <- function(x) {
 
     x <- x[which(!is.na(x))]

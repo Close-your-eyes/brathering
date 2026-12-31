@@ -41,19 +41,12 @@ sci10 <- function(x, omit_zero = F) {
             if (y == 0 && omit_zero) {
                 return('""')
             }
-            # if (y >= 100) {
-            #     return(gsub("e\\+", "%*%10^", scales::scientific_format()(y)))
-            # } else if (y < 1 && y != 0) {
-            #     return(gsub("e", "%*%10^", scales::scientific_format()(y)))
-            # } else {
-            #     return(y)
-            # }
 
             # no spaces
             if (y >= 100) {
-                return(gsub("e\\+", "*'×'*10^", scales::scientific_format()(y)))
+                return(gsub("e\\+", "*'\u00d7'*10^", scales::scientific_format()(y)))
             } else if (y < 1 && y != 0) {
-                return(gsub("e", "*'×'*10^", scales::scientific_format()(y)))
+                return(gsub("e", "*'\u00d7'*10^", scales::scientific_format()(y)))
             } else {
                 return(y)
             }

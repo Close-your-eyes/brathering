@@ -9,7 +9,8 @@
 #'
 #' @examples
 #' \dontrun{
-#' img_to_pptx(imgs[-1], pptx_path = "/Users/chris/Documents/2025_DRFZ_Daten/20250823_GZMB_GZMK_induction/R_images/img_to_pptx.pptx")
+#' imgs <- list.files("images", full.names = TRUE)
+#' img_to_pptx(imgs, pptx_path = tempfile(fileext = ".pptx"))
 #' }
 img_to_pptx <- function(img_paths,
                         pptx_path) {

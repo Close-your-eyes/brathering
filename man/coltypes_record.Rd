@@ -11,15 +11,16 @@ coltypes_record(df)
 }
 \value{
 A named character vector containing the class of each column.
-  Factor levels are stored as a named list in the `"factor_levels"`
-  attribute.
+Factor levels are stored as a named list in the \code{"factor_levels"}
+attribute.
 }
 \description{
 Records the primary class of each column in a data frame. For factor
-columns, the factor levels are stored in the `"factor_levels"` attribute
+columns, the factor levels are stored in the \code{"factor_levels"} attribute
 of the returned vector. The resulting
-named character vector can be supplied to [coltypes_apply_by_name()] to
-restore column types after importing or transforming data.
+named character vector can be supplied to \code{\link[=coltypes_apply_by_name]{coltypes_apply_by_name()}} to
+restore column types after importing or transforming data. Ordered factors
+are recorded as \code{"ordered"} and retain their level order.
 }
 \examples{
 df <- data.frame(

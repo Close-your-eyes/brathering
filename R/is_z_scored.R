@@ -45,13 +45,17 @@ is_z_scored <- function(x,
 #' Get the Number of Decimal Places
 #'
 #' Returns the number of decimal places in a finite numeric value by examining
-#' its decimal representation. Trailing zeros are ignored.
+#' its decimal representation. By default trailing zeros in the fractional
+#' part are ignored.
 #'
 #' @param x A numeric vector
-#' @param cut_zero
+#' @param cut_zero Logical; strip trailing zeros from the formatted
+#'   fractional part before counting digits. Defaults to \code{TRUE}.
 #'
-#' @returns An integer giving the number of decimal places in `x`. Returns
-#' `NA_integer_` if `x` is not finite (i.e., `Inf`, `-Inf`, or `NaN`).
+#' @returns Counts of decimal places based on the formatted representation.
+#'   Returns \code{0} if every value has no decimal point, or \code{NA}
+#'   if any value is missing or non-finite. For vectors, formatting can
+#'   introduce trailing zeros shared across elements.
 #'
 #' @export
 #'

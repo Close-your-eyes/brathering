@@ -37,11 +37,11 @@ df <- data.frame(
   note = c("A\nB", "C")
 )
 
-expand_cell_lines(df)
-expand_cell_lines(df, n = 1)
+kable_insert_breaks(df)
+kable_insert_breaks(df, n = 1)
 
 if (requireNamespace("knitr", quietly = TRUE)) {
-  knitr::kable(expand_cell_lines(df, n = 1), row.names = FALSE)
+  knitr::kable(kable_insert_breaks(df, n = 1), row.names = FALSE)
 }
 
 df <- data.frame(

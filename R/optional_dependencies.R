@@ -32,6 +32,7 @@
     "ggforce",
     "ggplot2",
     "ggrepel",
+    "ggdendro",
     "Gmisc",
     "gt",
     "gtools",

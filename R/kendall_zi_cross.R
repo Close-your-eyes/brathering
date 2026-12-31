@@ -8,8 +8,6 @@
 #'
 #' @returns matrix of correlation indices
 #' @export
-#'
-#' @examples
 kendall_zi_cross <- function(mat1, mat2, mc.cores = 1) {
     brathering:::.ensure_packages(c("dismay", "parallel"))
 

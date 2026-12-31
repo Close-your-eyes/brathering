@@ -104,16 +104,17 @@ trim_any <- function(x, what = 0) {
 }
 
 
-#' Title
+#' Trim leading or trailing zeros from data-frame columns
 #'
-#' @param df
-#' @param cols
-#' @param which
+#' @param df A data frame with an \code{nm} column identifying row order.
+#' @param cols Character vector of names of columns to trim.
+#' @param which List of character vectors specifying \code{"lead"},
+#'   \code{"trail"}, or both for each column. A length-one list is
+#'   recycled across columns; columns are processed in name order.
 #'
-#' @return
+#' @return A data frame reshaped to wide format and ordered by \code{nm};
+#'   removed entries become missing where other columns retain the row.
 #' @export
-#'
-#' @examples
 trim_zeros_df_cols <- function(df, cols, which = list(c("lead", "trail"))) {
 
     # no checks yet

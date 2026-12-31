@@ -21,9 +21,7 @@ Simple jaccard index of elements of 2 vectors
 a <- letters[1:5]
 b <- letters[1:7]
 jaccard_index(a,b)
-abdiv::jaccard(x = c(rep("a", 10), rep("b", 10), rep("c", 10)),
-               y = c(rep("a", 10), rep("b", 10), rep("c", 10)))
-# abdiv does not work with letters
+# Identical sets have Jaccard index 1, including character vectors.
 brathering::jaccard_index(a = c(rep("a", 10), rep("b", 10), rep("c", 10)),
                           b = c(rep("a", 10), rep("b", 10), rep("c", 10)))
 # order irrelevant

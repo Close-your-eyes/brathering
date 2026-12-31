@@ -1,9 +1,8 @@
-#' Title
+#' Demonstrate how correlation p-values depend on sample size and noise
 #'
-#' @returns
+#' @returns A list of four ggplot objects, also printed. The simulation
+#'   can require substantial CPU time and memory.
 #' @export
-#'
-#' @examples
 correlation_demo1 <- function() {
     brathering:::.ensure_packages(c("colrr", "ggplot2", "parallel"))
 

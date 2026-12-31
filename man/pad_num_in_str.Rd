@@ -7,21 +7,25 @@
 pad_num_in_str(x, pad = "0", len = "overall_max", len_indwise_remain = 1)
 }
 \arguments{
-\item{x}{character or numeric vector}
+\item{x}{Character or numeric vector.}
 
-\item{pad}{pad to stringr::str_pad}
+\item{pad}{A single padding character passed to \code{\link[stringr:str_pad]{stringr::str_pad()}}.}
 
-\item{len}{how to pad numbers: overall_max = all to the longest number in x,
-indwise_max: index wise longest number, one fixed number to pad all numbers to,
-a vector of lengths for each common index of numbers across x}
+\item{len}{A nonnegative whole number (one width for all numbers),
+\code{"overall_max"} (the longest digit run across the input), \code{"indwise_max"}
+(the longest digit run at each common position), or a vector of widths,
+one for each common position. Common positions are determined across
+strings that contain at least one digit run.}
 
-\item{len_indwise_remain}{how to pad non-common (remaining) numbers in y}
+\item{len_indwise_remain}{Nonnegative whole-number width for digit runs
+beyond the common positions, when using index-wise padding.}
 }
 \value{
-modified x
+A character vector of modified strings.
 }
 \description{
-Intended for subsequent sorting.
+Intended for subsequent sorting. Only runs of digits are padded; other
+text, missing values and strings without digits are preserved.
 }
 \examples{
 x <- c("w344r5t6", "w3r1t69", "w3r3t7q98")
@@ -31,5 +35,6 @@ pad_num_in_str(x, len = 2)
 pad_num_in_str(x, len = 5)
 pad_num_in_str(x, len = "indwise_max")
 pad_num_in_str(x, len = "indwise_max", len_indwise_remain = 5)
-pad_num_in_str(c(1,20,200))
+pad_num_in_str(x, len = c(4, 2, 3))
+pad_num_in_str(c(1, 20, 200))
 }

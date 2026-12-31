@@ -50,6 +50,9 @@ A data frame containing the following columns:
     \item{color}{Aggregated color value.}
     \item{n}{Number of observations assigned to the bin.}
   }
+  The first three names are inherited from the input. The count column
+  is always named \code{n}; conflicting or duplicate input names are
+  given unique suffixes.
   Additional attributes include \code{grid_spacing},
   \code{n_occupied}, and \code{n_theoretical}.
 }
@@ -69,7 +72,10 @@ Empty bins are omitted from the output regardless of
 return NA when \code{na_rm = TRUE}.
 
 The requested number of grid positions is approximate because
-not every number of bins can be achieved with a square grid.
+not every number of bins can be achieved with a square grid. Grid
+calculations use scaled centered coordinates to avoid arithmetic overflow
+and underflow for extreme finite inputs. If no representable finite grid
+can be found, an error is returned instead of non-finite coordinates.
 }
 \examples{
 set.seed(1)

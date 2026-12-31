@@ -1,6 +1,8 @@
 #' Make function arguments their value
 #'
-#' @param code_block
+#' @param code_block A character string containing newline-separated argument
+#'   assignments, such as \code{"size = 3,"}. Inline comments are removed,
+#'   and each line containing an equals sign is rewritten as name = name.
 #'
 #' @returns character to prep with cat()
 #' @export

@@ -2,20 +2,28 @@
 % Please edit documentation in R/ellipse_points_2d.R
 \name{rotate_cov_2d}
 \alias{rotate_cov_2d}
-\title{Title}
+\title{Rotate a two-dimensional covariance matrix}
 \usage{
 rotate_cov_2d(covmat = c(1, 0, 0, 1), theta = pi * 0)
 }
+\arguments{
+\item{covmat}{A 2 by 2 covariance matrix or a numeric vector of length 4
+in column-major order.}
+
+\item{theta}{Rotation angle in radians.}
+}
+\value{
+The rotated 2 by 2 covariance matrix.
+}
 \description{
-Title
+Rotate a two-dimensional covariance matrix
 }
 \examples{
-library(ggplot2)
-ggplot(mapping = aes(x,y)) +
-    # 90°
-    geom_point(data = ellipse_points_2d(mu = c(1,1), covmat = rotate_cov_2d(c(4,0,0,1), pi/2)), color = "firebrick") +
-    # 45°
-    geom_point(data = ellipse_points_2d(mu = c(1,1), covmat = rotate_cov_2d(c(4,0,0,1), pi/4)), color = "forestgreen") +
-    geom_point(data = ellipse_points_2d(mu = c(1,1), covmat = c(4,0,0,1)), color = "cornflowerblue") +
-    coord_equal()
+covmat <- diag(c(4, 1))
+plot(ellipse_points_2d(covmat = covmat), type = "l", asp = 1,
+     xlim = c(-2, 2), ylim = c(-2, 2))
+lines(ellipse_points_2d(covmat = rotate_cov_2d(covmat, pi / 2)),
+      col = "firebrick")
+lines(ellipse_points_2d(covmat = rotate_cov_2d(covmat, pi / 4)),
+      col = "forestgreen")
 }

@@ -2,10 +2,23 @@
 % Please edit documentation in R/zero_removal.R
 \name{trim_zeros_df_cols}
 \alias{trim_zeros_df_cols}
-\title{Title}
+\title{Trim leading or trailing zeros from data-frame columns}
 \usage{
 trim_zeros_df_cols(df, cols, which = list(c("lead", "trail")))
 }
+\arguments{
+\item{df}{A data frame with an \code{nm} column identifying row order.}
+
+\item{cols}{Character vector of names of columns to trim.}
+
+\item{which}{List of character vectors specifying \code{"lead"},
+\code{"trail"}, or both for each column. A length-one list is
+recycled across columns; columns are processed in name order.}
+}
+\value{
+A data frame reshaped to wide format and ordered by \code{nm};
+  removed entries become missing where other columns retain the row.
+}
 \description{
-Title
+Trim leading or trailing zeros from data-frame columns
 }

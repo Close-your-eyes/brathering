@@ -38,7 +38,10 @@
 #' return NA when \code{na_rm = TRUE}.
 #'
 #' The requested number of grid positions is approximate because
-#' not every number of bins can be achieved with a square grid.
+#' not every number of bins can be achieved with a square grid. Grid
+#' calculations use scaled centered coordinates to avoid arithmetic overflow
+#' and underflow for extreme finite inputs. If no representable finite grid
+#' can be found, an error is returned instead of non-finite coordinates.
 #'
 #' @return A data frame containing the following columns:
 #'   \describe{
@@ -47,6 +50,9 @@
 #'     \item{color}{Aggregated color value.}
 #'     \item{n}{Number of observations assigned to the bin.}
 #'   }
+#'   The first three names are inherited from the input. The count column
+#'   is always named \code{n}; conflicting or duplicate input names are
+#'   given unique suffixes.
 #'   Additional attributes include \code{grid_spacing},
 #'   \code{n_occupied}, and \code{n_theoretical}.
 #'
@@ -83,9 +89,10 @@ grid_bin_2d <- function(x,
     stopifnot(
         ncol(x) == 3L,
         nrow(x) > 0L,
-        all(vapply(x, is.numeric, logical(1))),
+        all(vapply(x, function(v) is.numeric(v) && !is.complex(v) && is.null(dim(v)), logical(1))),
         length(bins) == 1L,
         is.numeric(bins),
+        !is.complex(bins),
         is.finite(bins),
         bins > 0,
         bins < 1 || bins == floor(bins),
@@ -99,13 +106,48 @@ grid_bin_2d <- function(x,
 
     stopifnot(all(is.finite(xy)))
 
-    # Center coordinates
-    origin <- apply(xy, 2, function(v) mean(range(v)))
+    # Compute midpoints without overflowing the subtraction for opposite
+    # extreme endpoints. For nearby or subnormal endpoints, the ordinary
+    # difference preserves precision better than halving both endpoints.
+    origin <- apply(xy, 2, function(v) {
+        r <- range(v)
+        delta <- r[2L] - r[1L]
+        if (is.finite(delta)) r[1L] + delta / 2 else r[1L] / 2 + r[2L] / 2
+    })
     z <- sweep(xy, 2, origin, "-")
 
+    # Normalize centered deviations by a power of two. This avoids overflow
+    # of the total span and underflow of the search's lower spacing bound,
+    # without letting a large constant coordinate dominate a small varying
+    # coordinate on the other axis.
+    max_dev <- max(abs(z))
+    unit <- if (max_dev == 0) 1 else 2^max(-1074, min(1023, floor(log2(max_dev))))
+    z <- z / unit
     z_min <- apply(z, 2, min)
     z_max <- apply(z, 2, max)
     span <- max(z_max - z_min)
+
+    grid_centers <- function(idx, j, h) {
+        offset <- h * idx
+        centers <- origin[j] + offset * unit
+        # When the displacement itself overflows but cancels against the
+        # origin, try addition in scaled units before rescaling.
+        bad <- !is.finite(centers)
+        if (any(bad)) centers[bad] <- (origin[j] / unit + offset[bad]) * unit
+        centers
+    }
+
+    valid_spacing <- function(h) {
+        spacing <- h * unit
+        if (!is.finite(spacing) || spacing <= 0) return(FALSE)
+        # The nearest grid indices are monotone on each axis, so testing
+        # just their extremes suffices and avoids allocating every center
+        # during the iterative search.
+        all(vapply(1:2, function(j) {
+            edge <- floor(c(z_min[j], z_max[j]) / h + 0.5)
+            all(is.finite(grid_centers(edge, j, h)))
+        }, logical(1)))
+    }
 
     # Assign observations to nearest grid positions
     indices <- function(h) {
@@ -138,37 +180,55 @@ grid_bin_2d <- function(x,
         bins
     }
 
-    # Adapt grid spacing
+    # Adapt grid spacing in the normalized domain, but only accept
+    # spacings and occupied grid centers representable in the input units.
     if (span == 0) {
-
         h <- 1
-
     } else {
-
-        lo <- span * 1e-12
-        hi <- 2 * span
-
-        h <- hi
-        best_error <- abs(grid_count(h) - target)
-
-        for (i in seq_len(30)) {
-
-            if (best_error == 0) break
-
-            mid <- exp((log(lo) + log(hi)) / 2)
-            k <- grid_count(mid)
+        min_positive <- .Machine$double.xmin * .Machine$double.eps
+        lo <- max(span * 1e-12, min_positive / unit)
+        hi <- min(max(2 * span, 4 * max(abs(z))), .Machine$double.xmax / unit)
+        if (!is.finite(hi) || hi < lo) {
+            stop("No representable positive grid spacing for these coordinates.", call. = FALSE)
+        }
+        h <- NA_real_
+        best_error <- Inf
+        consider <- function(candidate) {
+            # Round the candidate through the representable spacing in the
+            # original units, important for subnormal coordinates.
+            spacing <- candidate * unit
+            if (!is.finite(spacing) || spacing <= 0) return(NA_real_)
+            candidate <- spacing / unit
+            k <- grid_count(candidate)
             error <- abs(k - target)
-
-            if (error < best_error) {
-                h <- mid
-                best_error <- error
+            if (error < best_error && valid_spacing(candidate)) {
+                h <<- candidate
+                best_error <<- error
             }
-
-            if (k > target) {
-                lo <- mid
-            } else {
-                hi <- mid
+            k
+        }
+        low_bound <- lo
+        high_bound <- hi
+        consider(hi)
+        for (i in seq_len(30)) {
+            if (best_error == 0) break
+            mid <- exp((log(lo) + log(hi)) / 2)
+            if (mid <= lo || mid >= hi) break
+            k <- consider(mid)
+            if (is.na(k) || k > target) lo <- mid else hi <- mid
+        }
+        if (best_error != 0) consider(low_bound)
+        if (is.na(h)) {
+            # Some extreme points lie at the representable numeric limit:
+            # nearby grid positions may round outside it. Check additional
+            # spacings before declaring that a finite grid cannot be found.
+            for (candidate in exp(seq(log(low_bound), log(high_bound), length.out = 65))) {
+                consider(candidate)
+                if (best_error == 0) break
             }
+        }
+        if (is.na(h)) {
+            stop("Could not find a finite grid for these coordinates.", call. = FALSE)
         }
     }
 
@@ -190,7 +250,7 @@ grid_bin_2d <- function(x,
 
         ans <- FUN(v, ...)
 
-        if (!is.numeric(ans) || length(ans) != 1L) {
+        if (!is.numeric(ans) || is.complex(ans) || length(ans) != 1L) {
             stop("FUN must return one numeric value per bin.")
         }
 
@@ -199,8 +259,8 @@ grid_bin_2d <- function(x,
 
     # Assemble result
     result <- data.frame(
-        x = origin[1] + h * idx[first, 1],
-        y = origin[2] + h * idx[first, 2],
+        x = grid_centers(idx[first, 1], 1L, h),
+        y = grid_centers(idx[first, 2], 2L, h),
         color = vapply(
             groups, aggregate_bin, numeric(1),
             USE.NAMES = FALSE
@@ -209,9 +269,15 @@ grid_bin_2d <- function(x,
         row.names = NULL
     )
 
-    names(result)[1:3] <- names(x)[1:3]
+    input_names <- names(x)[1:3]
+    missing_names <- is.na(input_names) | !nzchar(input_names)
+    input_names[missing_names] <- c("x", "y", "color")[missing_names]
+    names(result)[1:3] <- make.unique(c("n", input_names))[-1L]
 
-    attr(result, "grid_spacing") <- h
+    if (!all(is.finite(as.matrix(result[, 1:2, drop = FALSE])))) {
+        stop("Grid coordinates are not representable as finite numbers.", call. = FALSE)
+    }
+    attr(result, "grid_spacing") <- h * unit
     attr(result, "n_occupied") <- nrow(result)
     attr(result, "n_theoretical") <- theoretical_count(h)
 

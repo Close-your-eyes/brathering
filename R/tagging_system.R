@@ -9,8 +9,6 @@
 #'
 #' @returns nothing, file on disk
 #' @export
-#'
-#' @examples
 tagging_system <- function(filevector, output_file = "tags.csv") {
     brathering:::.ensure_packages(c("crayon"))
 

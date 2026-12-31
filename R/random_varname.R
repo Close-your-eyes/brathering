@@ -12,7 +12,8 @@
 #'
 #' @examples
 #' df <- data.frame(a=3,b=8,c=12)
-#' df <- df %>% dplyr::mutate(!!random_varname(names(.)) := 4)
+#' df[[random_varname(names(df))]] <- 4
+#' df
 random_varname <- function(x,
                            prefix = "tmp_",
                            n_digits = 4,

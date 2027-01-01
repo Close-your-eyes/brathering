@@ -10,7 +10,8 @@
 #' @export
 #'
 #' @examples
-#' strsplit3(c("HALLMARK_INTERFERON_ALPHA_RESPONSE", "HALLMARK_INTERFERON_GAMMA_RESPONSE"), 20)
+#' strsplit3(c("HALLMARK_INTERFERON_ALPHA_RESPONSE",
+#'             "HALLMARK_INTERFERON_GAMMA_RESPONSE"), 20)
 strsplit3 <- function(x, width = 30, sep = "_") {
     split_string <- strsplit(x, sep)
 

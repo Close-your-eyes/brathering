@@ -9,7 +9,7 @@ gg_save(
   filename = paste0(deparse(substitute(plot)), ".", deparse(substitute(device))),
   device = grDevices::png,
   path = getOption("im_path", default = getwd()),
-  width = 8,
+  width = NULL,
   w = NULL,
   height = NULL,
   h = NULL,

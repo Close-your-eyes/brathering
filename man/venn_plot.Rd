@@ -14,7 +14,8 @@ venn_plot(
   upset_order_sets = F,
   flip_axes = FALSE,
   geom_circle_args = list(alpha = 0.3, linewidth = 0.75),
-  ...
+  ...,
+  count_mode = c("unique", "sum")
 )
 }
 \arguments{
@@ -52,6 +53,11 @@ ggplot-based Venn diagram. Ignored when \code{limma_plot = TRUE} or
 
 \item{...}{Additional arguments passed to
 \code{\link[ComplexUpset]{upset}} when \code{upset_plot = TRUE}.}
+
+\item{count_mode}{Character string specifying how intersection sizes are
+counted. \code{"unique"} (default) counts each distinct observation once;
+\code{"sum"} counts all occurrences of each observation across its
+participating categories, including duplicate observation-category pairs.}
 }
 \value{
 A list containing:
@@ -59,7 +65,9 @@ A list containing:
   \item{\code{data}}{
     For Venn diagrams, a data frame containing membership patterns, counts,
     relative counts, and formatted count labels. For UpSet plots, a data
-    frame containing the binary observation-by-category membership matrix.
+    frame containing the binary observation-by-category membership matrix;
+    in \code{"sum"} mode each membership row is repeated according to its
+    total occurrence count.
   }
   \item{\code{data_circ}}{
     A data frame describing the circles or ellipses used in the ggplot-based
@@ -78,10 +86,19 @@ creates a ggplot-based Venn diagram, a \pkg{limma} Venn diagram, or an
 UpSet plot.
 }
 \details{
-Each distinct observation-category pair represents membership of an
-observation in a category. Duplicate pairs and rows containing missing
-observation or category values are removed before membership counts are
-calculated.
+Each observation-category pair represents membership of an observation in
+a category. Rows containing missing observation or category values are
+removed. Intersections are defined by binary membership in all modes.
+
+With \code{count_mode = "unique"}, duplicate pairs do not affect counts and
+each distinct observation contributes one to its exact intersection. With
+\code{count_mode = "sum"}, each observation contributes its total number of
+occurrences across all categories to its exact intersection. For example,
+an observation occurring twice in A and once in B contributes three to
+the A and B intersection. Counts across all regions sum to the number of
+non-missing input rows; relative counts and set sizes use the summed
+intersection weights, so displayed set sizes in sum mode are not the
+original category-specific occurrence totals.
 
 The ggplot-based Venn diagram supports two to four categories. With five
 categories, \code{limma_plot} is automatically enabled if it is not already
@@ -109,6 +126,11 @@ result2 <- venn_plot(
     cat_col = "category"
 )
 result2$plot
+
+# Sum occurrences across categories, including duplicates
+dat_sum <- rbind(dat2, dat2[2, , drop = FALSE])
+venn_plot(dat_sum, obs_col = "observation", cat_col = "category",
+          count_mode = "sum")$plot
 
 # Three-category Venn diagram with flipped axes
 dat3 <- data.frame(

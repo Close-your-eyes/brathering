@@ -29,12 +29,25 @@
 #' @param ... Additional arguments passed to
 #'   \code{\link[ComplexUpset]{upset}} when \code{upset_plot = TRUE}.
 #' @param geom_circle_args arguments to geom_circle
+#' @param count_mode Character string specifying how intersection sizes are
+#'   counted. \code{"unique"} (default) counts each distinct observation once;
+#'   \code{"sum"} counts all occurrences of each observation across its
+#'   participating categories, including duplicate observation-category pairs.
 #'
 #' @details
-#' Each distinct observation-category pair represents membership of an
-#' observation in a category. Duplicate pairs and rows containing missing
-#' observation or category values are removed before membership counts are
-#' calculated.
+#' Each observation-category pair represents membership of an observation in
+#' a category. Rows containing missing observation or category values are
+#' removed. Intersections are defined by binary membership in all modes.
+#'
+#' With \code{count_mode = "unique"}, duplicate pairs do not affect counts and
+#' each distinct observation contributes one to its exact intersection. With
+#' \code{count_mode = "sum"}, each observation contributes its total number of
+#' occurrences across all categories to its exact intersection. For example,
+#' an observation occurring twice in A and once in B contributes three to
+#' the A and B intersection. Counts across all regions sum to the number of
+#' non-missing input rows; relative counts and set sizes use the summed
+#' intersection weights, so displayed set sizes in sum mode are not the
+#' original category-specific occurrence totals.
 #'
 #' The ggplot-based Venn diagram supports two to four categories. With five
 #' categories, \code{limma_plot} is automatically enabled if it is not already
@@ -54,7 +67,9 @@
 #'   \item{\code{data}}{
 #'     For Venn diagrams, a data frame containing membership patterns, counts,
 #'     relative counts, and formatted count labels. For UpSet plots, a data
-#'     frame containing the binary observation-by-category membership matrix.
+#'     frame containing the binary observation-by-category membership matrix;
+#'     in \code{"sum"} mode each membership row is repeated according to its
+#'     total occurrence count.
 #'   }
 #'   \item{\code{data_circ}}{
 #'     A data frame describing the circles or ellipses used in the ggplot-based
@@ -80,6 +95,11 @@
 #'     cat_col = "category"
 #' )
 #' result2$plot
+#'
+#' # Sum occurrences across categories, including duplicates
+#' dat_sum <- rbind(dat2, dat2[2, , drop = FALSE])
+#' venn_plot(dat_sum, obs_col = "observation", cat_col = "category",
+#'           count_mode = "sum")$plot
 #'
 #' # Three-category Venn diagram with flipped axes
 #' dat3 <- data.frame(
@@ -128,7 +148,9 @@ venn_plot <- function(data,
                       upset_order_sets = F,
                       flip_axes = FALSE,
                       geom_circle_args = list(alpha = 0.3, linewidth = 0.75),
-                      ...) {
+                      ...,
+                      count_mode = c("unique", "sum")) {
+    count_mode <- match.arg(count_mode)
     brathering:::.ensure_packages(c("ComplexUpset", "limma", "scales"))
 
     if (missing(data)) {
@@ -146,7 +168,6 @@ venn_plot <- function(data,
             !!rlang::sym(cat_col),
             !!rlang::sym(obs_col)
         ) |>
-        dplyr::distinct() |>
         tidyr::drop_na() |>
         droplevels() |>
         as.data.frame()
@@ -170,13 +191,23 @@ venn_plot <- function(data,
     for (i in 1:ncol(data)) {
         data[,i] <- as.factor(data[,i])
     }
-    # make matrix for limma
-    data_vc <- table(data[[obs_col]], data[[cat_col]]) > 0
+    # Identify intersections using binary membership, regardless of count mode.
+    data_counts <- table(data[[obs_col]], data[[cat_col]])
+    data_vc <- data_counts > 0
+
+    # Repeat membership patterns by their total occurrence counts so that
+    # limma, ggplot-based Venn diagrams and UpSet use the same region weights.
+    if (count_mode == "sum") {
+        data_vc <- data_vc[
+            rep(seq_len(nrow(data_vc)), times = rowSums(data_counts)),
+            , drop = FALSE
+        ]
+    }
     vc <- limma::vennCounts(data_vc)
 
     vc_df <- as.data.frame(matrix(vc, ncol = ncol(vc)))
     names(vc_df) <- colnames(vc)
-    vc_df[["Counts_rel_total"]] <- vc_df[["Counts"]]/nlevels(data[[obs_col]])
+    vc_df[["Counts_rel_total"]] <- vc_df[["Counts"]]/nrow(data_vc)
     vc_df[["label_total"]] <- paste0(vc_df[["Counts"]], " (", round(vc_df[["Counts_rel_total"]]*100, 0), " %)")
     vc_df[["label_total"]] <- ifelse(vc_df[["Counts"]] == 0, 0, vc_df[["label_total"]])
 
